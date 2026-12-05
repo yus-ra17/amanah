@@ -1,17 +1,17 @@
 ﻿'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Logo from '@/components/brand/Logo';
-import { langInfo, type ShopLang } from '@/lib/i18n/languages';
+import { LANGS, langInfo, type ShopLang } from '@/lib/i18n/languages';
 import { formatBirr, shopText, SHOP_ITEMS, type ShopKey } from '@/lib/shop';
 import { buzz } from '@/lib/speech';
 import VoiceAssistant from './VoiceAssistant';
-import Welcome from './Welcome';
+import { useVoiceLang } from './useVoiceLang';
 
 export type PriceResult = 'added' | 'opened' | 'mismatch' | 'none';
 
 type Props = {
-  lang: ShopLang | null;
+  lang: ShopLang;
   onLang: (l: ShopLang) => void;
   cart: number[];
   onAdd: (index: number) => void;
@@ -20,34 +20,23 @@ type Props = {
   onSecret: (digits: string) => Promise<boolean>;
 };
 
+type Category = 'all' | 'dress' | 'beauty' | 'scarf';
+
 export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecret }: Props) {
   const [view, setView] = useState<'home' | 'cart'>('home');
   const [current, setCurrent] = useState<number | null>(null);
   const [botOpen, setBotOpen] = useState(false);
-  const [changingLang, setChangingLang] = useState(false);
+  const [category, setCategory] = useState<Category>('all');
 
-  const pickLang = useCallback(
-    (l: ShopLang, viaVoice: boolean) => {
-      onLang(l);
-      setChangingLang(false);
-      // She chose by voice: start the voice assistant so she can carry on without the screen.
-      if (viaVoice) setBotOpen(true);
-    },
-    [onLang],
-  );
-
-  if (!lang || changingLang) {
-    return (
-      <div className="front">
-        <Welcome current={lang} onPick={pickLang} onCancel={lang ? () => setChangingLang(false) : undefined} />
-      </div>
-    );
-  }
+  // Choosing a language by voice also starts the assistant, so she can carry on without the screen.
+  const voice = useVoiceLang((l) => {
+    onLang(l);
+    setBotOpen(true);
+  });
 
   const info = langInfo(lang);
   const text = shopText(lang);
   const s = (k: ShopKey) => text[k] as string;
-  const names = text.items;
 
   /** The price box is the door: the right price adds to cart, her PIN opens the safety space. */
   const priceEntered = async (raw: string, index: number): Promise<PriceResult> => {
@@ -61,36 +50,73 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
     return 'mismatch';
   };
 
+  const categories: { key: Category; label: string }[] = [
+    { key: 'all', label: s('all') },
+    { key: 'dress', label: s('cDress') },
+    { key: 'beauty', label: s('cBeauty') },
+    { key: 'scarf', label: s('cScarf') },
+  ];
+
   return (
-    <div className="front" dir={info.dir} lang={lang}>
+    <div className="front shopsite" dir={info.dir} lang={lang}>
+      <NavBar
+        lang={lang}
+        onLang={onLang}
+        cartCount={cart.length}
+        onHome={() => setView('home')}
+        onCart={() => setView('cart')}
+        voiceState={voice.state}
+        onVoice={voice.toggle}
+      />
+      <p className="vstatus" role="status" aria-live="polite">{voice.status}</p>
+
       {view === 'home' ? (
-        <section className="tv" aria-label="Amanah shop">
-          <div className="thead">
-            <div style={{ flex: 1 }}><Logo size={36} wordSize="1.5rem" /></div>
-            <button type="button" className="chipb" aria-label={s('language')} onClick={() => setChangingLang(true)}>
-              🌐 {info.native}
-            </button>
-            <button type="button" className="cartb" aria-label={s('cart')} onClick={() => setView('cart')}>
-              <BagIcon />
-              {cart.length > 0 && <b>{cart.length}</b>}
-            </button>
-          </div>
-          <h1 className="ttl">{s('pick')}</h1>
-          <p className="tmut">{s('sub')}</p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {SHOP_ITEMS.map((it, i) => (
-              <button type="button" key={i} className="item" onClick={() => setCurrent(i)}>
-                <div className="pic" style={{ background: it.bg }} dangerouslySetInnerHTML={{ __html: it.svg }} />
-                <div>
-                  <div className="nm">{names[i]}</div>
-                  <div className="pr">{formatBirr(it.price)} {s('birr')}</div>
-                </div>
-                <span className="num" aria-hidden="true">{i + 1}</span>
-              </button>
-            ))}
-          </div>
-          <p className="tmut" style={{ textAlign: 'center', fontSize: '.8rem', marginBottom: 72 }}>{s('sample')}</p>
-        </section>
+        <main className="shopmain">
+          <section className="hero">
+            <div className="herotxt">
+              <h1>{s('heroTitle')}</h1>
+              <p>{s('heroSub')}</p>
+              <a className="herocta" href="#products">{s('shopNow')}</a>
+            </div>
+            <div className="heroart" aria-hidden="true">
+              {SHOP_ITEMS.map((it, i) => (
+                <div key={i} className="heropic" style={{ background: it.bg }} dangerouslySetInnerHTML={{ __html: it.svg }} />
+              ))}
+            </div>
+          </section>
+
+          <section id="products" aria-labelledby="featured">
+            <div className="prodhead">
+              <h2 id="featured">{s('featured')}</h2>
+              <div className="cats" role="group" aria-label={s('featured')}>
+                {categories.map((c) => (
+                  <button key={c.key} type="button" className={`cat ${category === c.key ? 'sel' : ''}`}
+                    aria-pressed={category === c.key} onClick={() => setCategory(c.key)}>
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="pgrid">
+              {SHOP_ITEMS.map((it, i) =>
+                category === 'all' || category === it.cat ? (
+                  <button type="button" key={i} className="pcard" onClick={() => setCurrent(i)}>
+                    <span className="pimg" style={{ background: it.bg }} dangerouslySetInnerHTML={{ __html: it.svg }} />
+                    <span className="pnum" aria-hidden="true">{i + 1}</span>
+                    <span className="pnm">{text.items[i]}</span>
+                    <span className="ppr">{formatBirr(it.price)} {s('birr')}</span>
+                    <span className="padd">{s('add')}</span>
+                  </button>
+                ) : null,
+              )}
+            </div>
+          </section>
+
+          <footer className="shopfoot">
+            <Logo size={28} wordSize="1.1rem" />
+            <p>{s('sample')}</p>
+          </footer>
+        </main>
       ) : (
         <Cart lang={lang} cart={cart} onBack={() => setView('home')} onRemove={onRemove} />
       )}
@@ -115,6 +141,85 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
     </div>
   );
 }
+
+function NavBar({ lang, onLang, cartCount, onHome, onCart, voiceState, onVoice }: {
+  lang: ShopLang;
+  onLang: (l: ShopLang) => void;
+  cartCount: number;
+  onHome: () => void;
+  onCart: () => void;
+  voiceState: 'idle' | 'speaking' | 'listening';
+  onVoice: () => void;
+}) {
+  const s = (k: ShopKey) => shopText(lang)[k] as string;
+  const info = langInfo(lang);
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, [open]);
+
+  return (
+    <header className="nav">
+      <button type="button" className="navlogo" aria-label="Amanah" onClick={onHome}>
+        <Logo size={36} wordSize="1.45rem" />
+      </button>
+
+      <div className="navtools">
+        <button type="button" className={`voicebtn ${voiceState !== 'idle' ? 'on' : ''}`} aria-pressed={voiceState !== 'idle'}
+          aria-label={s('voiceHelp')} onClick={onVoice}>
+          <MicIcon stroke="currentColor" size={20} />
+          <span className="navlbl">{s('voiceHelp')}</span>
+        </button>
+
+        <div className="langwrap" ref={wrap}>
+          <button type="button" className="langdrop" aria-haspopup="listbox" aria-expanded={open}
+            aria-label={`${s('language')}: ${info.native}`} onClick={() => setOpen(!open)}>
+            <GlobeIcon />
+            <span className="navlbl">{info.native}</span>
+            <span aria-hidden="true">▾</span>
+          </button>
+          {open && (
+            <ul className="langmenu" role="listbox" aria-label={s('language')}>
+              {LANGS.map((l) => (
+                <li key={l.code} role="option" aria-selected={l.code === lang}>
+                  <button type="button" lang={l.code} dir={l.dir} className={l.code === lang ? 'sel' : ''}
+                    onClick={() => { onLang(l.code); setOpen(false); }}>
+                    <span>{l.native}</span>
+                    <small>{l.english}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <button type="button" className="cartb" aria-label={s('cart')} onClick={onCart}>
+          <BagIcon />
+          {cartCount > 0 && <b>{cartCount}</b>}
+        </button>
+      </div>
+    </header>
+  );
+}
+
+const GlobeIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c3 3.200 3 14.800 0 18M12 3c-3 3.200-3 14.800 0 18" />
+  </svg>
+);
+
 
 function ProductSheet({ lang, index, onClose, onPrice }: {
   lang: ShopLang;

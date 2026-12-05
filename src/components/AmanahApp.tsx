@@ -17,7 +17,9 @@ type Mode =
  * Leaving the safety space unmounts it, so nothing she saw stays in memory or on screen.
  */
 export default function AmanahApp() {
-  const [lang, setLang] = useState<ShopLang | null>(null);
+  const [lang, setLang] = useState<ShopLang>('en');
+  // Becomes true the first time she picks a language herself.
+  const [chosen, setChosen] = useState(false);
   // The safety space only has English and Amharic text. It opens in the closest one.
   const [safetyLang, setSafetyLang] = useState<Lang>('en');
   const [mode, setMode] = useState<Mode>({ kind: 'shop' });
@@ -31,7 +33,7 @@ export default function AmanahApp() {
   }, []);
 
   useEffect(() => {
-    if (lang) document.documentElement.lang = mode.kind === 'shop' ? lang : safetyLang;
+    document.documentElement.lang = mode.kind === 'shop' ? lang : safetyLang;
   }, [lang, safetyLang, mode.kind]);
 
   useEffect(() => {
@@ -42,13 +44,14 @@ export default function AmanahApp() {
 
   const chooseLang = useCallback(
     (l: ShopLang) => {
-      const first = lang === null;
+      const first = !chosen;
       setLang(l);
+      setChosen(true);
       setSafetyLang(langInfo(l).safety);
       // First open on a new phone: she sets her own PIN. There is no default.
       if (first && hasVault === false) setMode({ kind: 'setup' });
     },
-    [lang, hasVault],
+    [chosen, hasVault],
   );
 
   const onSecret = useCallback(async (digits: string) => {
@@ -66,7 +69,7 @@ export default function AmanahApp() {
   }, []);
 
   return (
-    <div className="phone">
+    <div className={mode.kind === 'shop' ? 'shopwrap' : 'phone'}>
       {mode.kind === 'shop' ? (
         <ShopFront
           key={shopKey}
