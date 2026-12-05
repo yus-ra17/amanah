@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useRef, useState } from 'react';
 import { LogoMark } from '@/components/brand/Logo';
@@ -12,7 +12,7 @@ type ChatText = { fab: string; title: string; sub: string; ph: string; send: str
 const T: Record<UiLang, { shop: ChatText; safe: Pick<ChatText, 'welcome' | 'tips'> }> = {
   en: {
     shop: {
-      fab: 'AI', title: 'Amanah AI', sub: 'Here to help 💚', ph: 'Ask me anything…', send: 'Send', close: 'Close', typing: 'Amanah is typing…',
+      fab: 'Type & ask Amanah', title: 'Amanah AI', sub: 'Here to help 💚', ph: 'Ask me anything…', send: 'Send', close: 'Close', typing: 'Amanah is typing…',
       fail: 'Sorry, I could not answer just now 🌿 Please try again in a moment.',
       welcome: 'Hello and welcome 🌸\nI\'m Amanah, your assistant. Take a deep breath, there is no rush 💚\nAsk me anything about how to use the app, in your own language 😊',
       tips: ['How do I add to cart? 🛍️', 'How do I change the language? 🌍', 'How does voice help work? 🎙️'],
@@ -24,7 +24,7 @@ const T: Record<UiLang, { shop: ChatText; safe: Pick<ChatText, 'welcome' | 'tips
   },
   am: {
     shop: {
-      fab: 'AI', title: 'አማናህ AI', sub: 'ልረዳሽ ዝግጁ ነኝ 💚', ph: 'ማንኛውንም ጠይቂኝ…', send: 'ላኪ', close: 'ዝጊ', typing: 'አማናህ እየጻፈች ነው…',
+      fab: 'ጽፈሽ አማናህን ጠይቂ', title: 'አማናህ AI', sub: 'ልረዳሽ ዝግጁ ነኝ 💚', ph: 'ማንኛውንም ጠይቂኝ…', send: 'ላኪ', close: 'ዝጊ', typing: 'አማናህ እየጻፈች ነው…',
       fail: 'ይቅርታ፣ አሁን መመለስ አልቻልኩም 🌿 እባክሽ ትንሽ ቆይተሽ እንደገና ሞክሪ።',
       welcome: 'ሰላም፣ እንኳን ደህና መጣሽ 🌸\nእኔ አማናህ ነኝ፣ ረዳትሽ። በረጅሙ ተንፈሺ፣ ምንም ቸኮላ የለም 💚\nመተግበሪያውን እንዴት እንደምትጠቀሚ በቋንቋሽ ጠይቂኝ 😊',
       tips: ['እንዴት ወደ ጋሪ እጨምራለሁ? 🛍️', 'ቋንቋ እንዴት እቀይራለሁ? 🌍', 'የድምፅ እርዳታ እንዴት ይሠራል? 🎙️'],
@@ -36,7 +36,7 @@ const T: Record<UiLang, { shop: ChatText; safe: Pick<ChatText, 'welcome' | 'tips
   },
   om: {
     shop: {
-      fab: 'AI', title: 'Amanaah AI', sub: 'Si gargaaruuf qophiidha 💚', ph: 'Waan barbaadde na gaafadhu…', send: 'Ergi', close: 'Cufi', typing: 'Amanaah barreessaa jirti…',
+      fab: 'Barreessii Amanaah gaafadhu', title: 'Amanaah AI', sub: 'Si gargaaruuf qophiidha 💚', ph: 'Waan barbaadde na gaafadhu…', send: 'Ergi', close: 'Cufi', typing: 'Amanaah barreessaa jirti…',
       fail: 'Dhiifama, amma deebisuu hin dandeenye 🌿 Maaloo yeroo muraasa booda irra deebi\'ii yaali.',
       welcome: 'Akkam, baga nagaan dhufte 🌸\nAni Amanaah, gargaartuu keeti. Suuta jedhi, ariifannaan hin jiru 💚\nAkkaataa appicha itti fayyadamtu afaan keetiin na gaafadhu 😊',
       tips: ['Akkamitti gaaritti dabala? 🛍️', 'Afaan akkamitti jijjiira? 🌍', 'Gargaarsi sagalee akkamitti hojjeta? 🎙️'],
@@ -48,7 +48,7 @@ const T: Record<UiLang, { shop: ChatText; safe: Pick<ChatText, 'welcome' | 'tips
   },
   ti: {
     shop: {
-      fab: 'AI', title: 'ኣማናህ AI', sub: 'ክሕግዘኪ ድሉው እየ 💚', ph: 'ዝኾነ ሕተትኒ…', send: 'ስደዲ', close: 'ዕጸዊ', typing: 'ኣማናህ ትጽሕፍ ኣላ…',
+      fab: 'ጽሒፍኪ ኣማናህ ሕተቲ', title: 'ኣማናህ AI', sub: 'ክሕግዘኪ ድሉው እየ 💚', ph: 'ዝኾነ ሕተትኒ…', send: 'ስደዲ', close: 'ዕጸዊ', typing: 'ኣማናህ ትጽሕፍ ኣላ…',
       fail: 'ይቅሬታ፣ ሕጂ ክምልስ ኣይከኣልኩን 🌿 በጃኺ ድሕሪ ቁሩብ እንደገና ፈትኒ።',
       welcome: 'ሰላም፣ እንቋዕ ብደሓን መጻእኪ 🌸\nኣነ ኣማናህ እየ፣ ሓጋዚትኺ። ብቐስታ ተንፍሲ፣ ህጹጽ የለን 💚\nነቲ መተግበሪ ብኸመይ ከም እትጥቀምሉ ብቋንቋኺ ሕተትኒ 😊',
       tips: ['ናብ ጋሪ ብኸመይ እውስኽ? 🛍️', 'ቋንቋ ብኸመይ እቕይር? 🌍', 'ሓገዝ ድምጺ ብኸመይ ይሰርሕ? 🎙️'],
@@ -60,7 +60,7 @@ const T: Record<UiLang, { shop: ChatText; safe: Pick<ChatText, 'welcome' | 'tips
   },
   ar: {
     shop: {
-      fab: 'AI', title: 'أمانة AI', sub: 'هنا لمساعدتك 💚', ph: 'اسأليني أي شيء…', send: 'إرسال', close: 'إغلاق', typing: 'أمانة تكتب…',
+      fab: 'اكتبي واسألي أمانة', title: 'أمانة AI', sub: 'هنا لمساعدتك 💚', ph: 'اسأليني أي شيء…', send: 'إرسال', close: 'إغلاق', typing: 'أمانة تكتب…',
       fail: 'عذرًا، لم أستطع الرد الآن 🌿 حاولي مرة أخرى بعد قليل.',
       welcome: 'مرحبًا وأهلًا بك 🌸\nأنا أمانة، مساعدتك. خذي نفسًا عميقًا، لا داعي للعجلة 💚\nاسأليني عن أي شيء في استخدام التطبيق، بلغتك 😊',
       tips: ['كيف أضيف إلى السلة؟ 🛍️', 'كيف أغيّر اللغة؟ 🌍', 'كيف تعمل المساعدة الصوتية؟ 🎙️'],
@@ -72,7 +72,7 @@ const T: Record<UiLang, { shop: ChatText; safe: Pick<ChatText, 'welcome' | 'tips
   },
   so: {
     shop: {
-      fab: 'AI', title: 'Amanah AI', sub: 'Waxaan u joogaa inaan ku caawiyo 💚', ph: 'Wax kasta i weydii…', send: 'Dir', close: 'Xir', typing: 'Amanah way qoraysaa…',
+      fab: 'Qor oo weydii Amanah', title: 'Amanah AI', sub: 'Waxaan u joogaa inaan ku caawiyo 💚', ph: 'Wax kasta i weydii…', send: 'Dir', close: 'Xir', typing: 'Amanah way qoraysaa…',
       fail: 'Raali ahow, hadda ma jawaabi karin 🌿 Fadlan mar kale isku day wax yar kadib.',
       welcome: 'Salaan, ku soo dhawoow 🌸\nWaxaan ahay Amanah, caawiyahaaga. Si tartiib ah u neefso, degdeg ma jiro 💚\nI weydii sida loo isticmaalo app-ka, luqaddaada 😊',
       tips: ['Sideen gaadhiga ugu daraa? 🛍️', 'Sideen luqadda u beddelaa? 🌍', 'Caawinta codku sidee u shaqeysaa? 🎙️'],
@@ -141,12 +141,13 @@ export default function ChatBot({ lang, mode }: { lang: ShopLang; mode: 'shop' |
       {!open && (
         <button type="button" className="chatfab" aria-label={base.title} onClick={() => setOpen(true)}>
           <span className="chatfab-ic" aria-hidden="true">💬</span>
-          <span className="chatfab-lb">{base.fab}</span>
+          <span className="chatfab-tx">{base.fab}</span>
+          <span className="chatfab-lb" aria-hidden="true">AI</span>
         </button>
       )}
 
       {open && (
-        <section className="chat" role="dialog" aria-label={base.title} dir={langInfo(lang).dir} lang={lang}>
+        <section className="chat" role="dialog" aria-modal="true" aria-label={base.title} dir={langInfo(lang).dir} lang={lang}>
           <header className="chathead">
             <LogoMark size={34} />
             <div style={{ flex: 1 }}>

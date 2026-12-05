@@ -6,6 +6,7 @@ import { LANGS, langInfo, type ShopLang } from '@/lib/i18n/languages';
 import { formatBirr, shopText, SHOP_ITEMS, type ShopKey } from '@/lib/shop';
 import { buzz, speakLines } from '@/lib/speech';
 import ChatBot from '@/components/ChatBot';
+import ShopSignGuide from './ShopSignGuide';
 import VoiceAssistant from './VoiceAssistant';
 import { useVoiceLang } from './useVoiceLang';
 
@@ -171,6 +172,7 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
               <span>{s('botBtn')}</span>
             </button>
           )}
+          <ShopSignGuide lang={lang} />
         </div>
       )}
       {botOpen && <VoiceAssistant lang={lang} onLang={onLang} onClose={() => setBotOpen(false)} onPrice={priceEntered} />}
@@ -332,6 +334,7 @@ function ProductSheet({ lang, index, total, onAdd, onSecret, onClose }: {
   if (stage === 'calc') {
     return (
       <div className="sheet calc" role="dialog" aria-modal="true" aria-labelledby="calcAsk">
+        <button type="button" className="sheetx" aria-label={s('close')} onClick={onClose}>✕</button>
         <div className="calchead">
           <b>{s('calcTitle')}</b>
           <span className="calcadded">✓ {s('added')}</span>
@@ -354,14 +357,19 @@ function ProductSheet({ lang, index, total, onAdd, onSecret, onClose }: {
   }
 
   return (
-    <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sName">
+    <div className="sheet item" role="dialog" aria-modal="true" aria-labelledby="sName">
+      <button type="button" className="sheetx" aria-label={s('close')} onClick={onClose}>✕</button>
       <div className="pic"><img src={it.img} alt="" style={{ objectPosition: it.pos }} /></div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
-        <b id="sName" style={{ fontSize: '1.2rem' }}>{shopText(lang).items[index]}</b>
-        <b style={{ color: 'var(--shop)', fontSize: '1.2rem', whiteSpace: 'nowrap' }}>{formatBirr(it.price)} {s('birr')}</b>
+      <div className="sinfo">
+        <span className="scat">{s(it.cat === 'dress' ? 'cDress' : it.cat === 'beauty' ? 'cBeauty' : 'cScarf')}</span>
+        <h2 id="sName" className="sname">{shopText(lang).items[index]}</h2>
+        <div className="srate" aria-hidden="true">★★★★★ <small>4.9</small></div>
+        <div className="sprice">{formatBirr(it.price)} <small>{s('birr')}</small></div>
+        <div className="sactions">
+          <button type="button" className="cta" onClick={addToCart}>🛍️ {s('add')}</button>
+          <button type="button" className="ghost" onClick={onClose}>{s('close')}</button>
+        </div>
       </div>
-      <button type="button" className="cta" onClick={addToCart}>{s('add')}</button>
-      <button type="button" className="ghost" onClick={onClose}>{s('close')}</button>
     </div>
   );
 }
