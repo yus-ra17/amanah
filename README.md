@@ -105,3 +105,13 @@ public/sw.js                 offline support
 2. Back in the shop, tap any item and type **your PIN** where it asks for the price. The safety space opens.
 3. **Quick exit** returns to the shop and forgets the screen. Typing the **duress PIN** opens the empty decoy.
 4. To start over on a test phone: browser settings → clear site data.
+
+## Voice: Addis AI
+
+Amharic, Afaan Oromoo, Tigrinya and Sidama use [Addis AI](https://docs.addisassistant.com):
+
+- **Reading aloud** (shop assistant, language picker, safety-space read-aloud) uses Addis Voices 2 through `GET /api/voice/tts`. Clips are cached by the browser and the Vercel CDN, so each fixed line is paid for about once.
+- **Listening** (the shop assistant's microphone) records a few seconds with `MediaRecorder` and transcribes it with Addis Scribe through `POST /api/voice/stt`. Tap the mic again to stop early. Spoken digits in Amharic, Oromo, Tigrinya and English are turned into numbers, so a PIN can be said one digit at a time.
+- English, Arabic and Somali keep the phone's own voice and recognizer. If `ADDIS_API_KEY` is missing or Addis is down, every language falls back to the phone.
+
+Set `ADDIS_API_KEY` in `.env.local` and in Vercel. The key never reaches the browser. Recordings are not stored or logged by this app, but they are sent to Addis AI to be transcribed: a PIN said aloud leaves the phone, a typed PIN never does.

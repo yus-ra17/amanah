@@ -81,7 +81,7 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
             </div>
             <div className="heroart" aria-hidden="true">
               {SHOP_ITEMS.map((it, i) => (
-                <div key={i} className="heropic" style={{ background: it.bg, ['--i' as string]: i }} dangerouslySetInnerHTML={{ __html: it.svg }} />
+                <div key={i} className="heropic" style={{ ['--i' as string]: i }}><img src={it.img} alt="" style={{ objectPosition: it.pos }} /></div>
               ))}
             </div>
           </section>
@@ -102,7 +102,7 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
               {SHOP_ITEMS.map((it, i) =>
                 category === 'all' || category === it.cat ? (
                   <button type="button" key={i} className="pcard" style={{ ['--i' as string]: i }} onClick={() => setCurrent(i)}>
-                    <span className="pimg" style={{ background: it.bg }} dangerouslySetInnerHTML={{ __html: it.svg }} />
+                    <span className="pimg"><img src={it.img} alt="" loading="lazy" style={{ objectPosition: it.pos }} /></span>
                     <span className="pnum" aria-hidden="true">0{i + 1}</span>
                     <span className="pnm">{text.items[i]}</span>
                     <span className="ppr">{formatBirr(it.price)} {s('birr')}</span>
@@ -116,6 +116,9 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
           <footer className="shopfoot">
             <Logo size={28} wordSize="1.1rem" />
             <p>{s('sample')}</p>
+            {SHOP_ITEMS.filter((it) => it.credit).map((it) => (
+              <p key={it.img} className="credit">{it.credit}</p>
+            ))}
           </footer>
         </main>
       ) : (
@@ -267,7 +270,7 @@ function ProductSheet({ lang, index, onClose, onPrice }: {
 
   return (
     <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sName">
-      <div className="pic" style={{ background: it.bg }} dangerouslySetInnerHTML={{ __html: it.svg }} />
+      <div className="pic"><img src={it.img} alt="" style={{ objectPosition: it.pos }} /></div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
         <b id="sName" style={{ fontSize: '1.2rem' }}>{shopText(lang).items[index]}</b>
         <b style={{ color: 'var(--shop)', fontSize: '1.2rem', whiteSpace: 'nowrap' }}>{formatBirr(it.price)} {s('birr')}</b>
@@ -315,7 +318,7 @@ function Cart({ lang, cart, onBack, onRemove }: { lang: ShopLang; cart: number[]
 }
 
 const BagIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c2185b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M6 7h12l-1 13H7L6 7z" />
     <path d="M9 7a3 3 0 0 1 6 0" />
   </svg>

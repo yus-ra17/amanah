@@ -1,8 +1,9 @@
 ﻿'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { langInfo, type ShopLang } from '@/lib/i18n/languages';
+import { digitsFromSpeech, langInfo, type ShopLang } from '@/lib/i18n/languages';
 import { formatBirr, shopText, SHOP_ITEMS, type ShopKey } from '@/lib/shop';
+import { addisListenLang, canRecord, listenAddis, type Recording } from '@/lib/addis/client';
 import { speakLines, stopSpeaking } from '@/lib/speech';
 import { MicIcon, type PriceResult } from './ShopFront';
 
@@ -46,6 +47,7 @@ export default function VoiceAssistant({ lang, onClose, onPrice }: {
   const [listening, setListening] = useState(false);
   const step = useRef<{ kind: 'pick' } | { kind: 'price'; index: number }>({ kind: 'pick' });
   const rec = useRef<Recognition | null>(null);
+  const recording = useRef<Recording | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
 
   const say = useCallback(
@@ -62,6 +64,7 @@ export default function VoiceAssistant({ lang, onClose, onPrice }: {
     return () => {
       stopSpeaking();
       rec.current?.abort();
+      recording.current?.cancel();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -93,7 +96,7 @@ export default function VoiceAssistant({ lang, onClose, onPrice }: {
       return;
     }
     say('••••', 'u');
-    const r = await onPrice(text, st.index);
+    const r = await onPrice(digitsFromSpeech(text) || text, st.index);
     if (r === 'added') {
       step.current = { kind: 'pick' };
       say(s('addedBot'));
@@ -109,6 +112,28 @@ export default function VoiceAssistant({ lang, onClose, onPrice }: {
   };
 
   const listen = () => {
+    // Ethiopian languages: record and transcribe with Addis AI. Tap again to stop early.
+    const addisLang = addisListenLang(lang);
+    if (addisLang && canRecord()) {
+      if (recording.current) return recording.current.stop();
+      stopSpeaking();
+      const r = listenAddis(addisLang);
+      recording.current = r;
+      setListening(true);
+      setLog((l) => [...l, { who: 'b', text: s('listening') }]); // shown, not spoken: speaking would be recorded
+      r.result.then((text) => {
+        recording.current = null;
+        setListening(false);
+        if (text === null) say(s('noMic'));
+        else if (!text) say(s('again'));
+        else handle(text);
+      });
+      return;
+    }
+    listenWithBrowser();
+  };
+
+  const listenWithBrowser = () => {
     const w = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor };
     const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
     if (!Ctor) return say(s('noMic'));

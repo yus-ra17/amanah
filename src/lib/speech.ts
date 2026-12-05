@@ -1,8 +1,17 @@
-/** Read-aloud using the phone's own voice. Falls back to English if no Amharic voice exists. */
+/**
+ * Read-aloud. Ethiopian languages use Addis AI voices (see lib/addis/client.ts);
+ * other languages, or Addis being unavailable, fall back to the phone's own voice.
+ */
+import { addisVoiceLang, speakAddis, stopAddis } from '@/lib/addis/client';
 import { langInfo, type ShopLang } from '@/lib/i18n/languages';
 import type { Bi, Lang } from '@/lib/i18n/strings';
 
+/** Bumped on every new request so an older, still-loading one stops itself. */
+let generation = 0;
+
 export function stopSpeaking() {
+  generation++;
+  stopAddis();
   try {
     window.speechSynthesis?.cancel();
   } catch {
@@ -10,9 +19,23 @@ export function stopSpeaking() {
   }
 }
 
+/** Safety-space read-aloud (English or Amharic). */
 export function speak(text: Bi | null | undefined, lang: Lang, opts: { fallbackToEnglish?: boolean } = {}) {
-  if (!text || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  if (!text || typeof window === 'undefined') return;
   stopSpeaking();
+  const mine = generation;
+  const addis = addisVoiceLang(lang);
+  if (addis) {
+    speakAddis(text[lang] || text.en, addis, () => mine === generation).then((ok) => {
+      if (!ok && mine === generation) speakWithPhone(text, lang, opts);
+    });
+    return;
+  }
+  speakWithPhone(text, lang, opts);
+}
+
+function speakWithPhone(text: Bi, lang: Lang, opts: { fallbackToEnglish?: boolean }) {
+  if (!('speechSynthesis' in window)) return;
   const voices = speechSynthesis.getVoices();
   let voice = voices.find((v) => v.lang.toLowerCase().startsWith(lang));
   let words = text[lang] || text.en;
@@ -51,29 +74,42 @@ function pickVoice(lang: ShopLang): SpeechSynthesisVoice | null {
   return null;
 }
 
-/**
- * Reads lines aloud one after another, each in the best voice the phone has for its language.
- * A line with no suitable voice is skipped, so Amharic text is never read in an English voice.
- * Calls onDone after the last line (or straight away if nothing could be spoken).
- */
-export function speakLines(lines: SpeechLine[], onDone?: () => void) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return onDone?.();
-  stopSpeaking();
-  const playable = lines
-    .map((l) => ({ l, voice: pickVoice(l.lang) }))
-    .filter((x) => x.voice);
-  if (playable.length === 0) return onDone?.();
-  playable.forEach(({ l, voice }, i) => {
-    const u = new SpeechSynthesisUtterance(l.text);
+/** Speaks one line with the phone's voice; resolves when done (or at once if no voice fits). */
+function phoneLine(text: string, lang: ShopLang): Promise<void> {
+  return new Promise((resolve) => {
+    if (!('speechSynthesis' in window)) return resolve();
+    const voice = pickVoice(lang);
+    if (!voice) return resolve(); // never read Ethiopic text in an English voice
+    const u = new SpeechSynthesisUtterance(text);
     u.voice = voice;
-    u.lang = voice!.lang;
+    u.lang = voice.lang;
     u.rate = 0.95;
-    if (i === playable.length - 1 && onDone) {
-      u.onend = () => onDone();
-      u.onerror = () => onDone();
-    }
+    u.onend = () => resolve();
+    u.onerror = () => resolve();
     speechSynthesis.speak(u);
   });
+}
+
+/**
+ * Reads lines aloud one after another. Ethiopian languages use Addis AI voices;
+ * others (or Addis being unavailable) use the best voice the phone has.
+ * A line with no suitable voice is skipped. Calls onDone after the last line,
+ * unless something newer started speaking in the meantime.
+ */
+export function speakLines(lines: SpeechLine[], onDone?: () => void) {
+  if (typeof window === 'undefined') return onDone?.();
+  stopSpeaking();
+  const mine = generation;
+  const isCurrent = () => mine === generation;
+  (async () => {
+    for (const l of lines) {
+      if (!isCurrent()) return;
+      const addis = addisVoiceLang(l.lang);
+      const spoke = addis ? await speakAddis(l.text, addis, isCurrent) : false;
+      if (!spoke && isCurrent()) await phoneLine(l.text, l.lang);
+    }
+    if (isCurrent()) onDone?.();
+  })();
 }
 
 /** True if the browser can turn speech into text. */

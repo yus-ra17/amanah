@@ -122,27 +122,25 @@ export const shopText = (lang: ShopLang): ShopText => SHOP[langInfo(lang).ui];
 
 export type ShopKey = Exclude<keyof ShopText, 'items'>;
 
-export type ShopItem = { price: number; cat: 'dress' | 'beauty' | 'scarf'; bg: string; svg: string };
+export type ShopItem = {
+  price: number;
+  cat: 'dress' | 'beauty' | 'scarf';
+  /** Product photo in /public/images. */
+  img: string;
+  /** CSS object-position, to keep the subject in frame when cropped. */
+  pos: string;
+  /** Required credit line for CC-BY photos. */
+  credit?: string;
+};
 
+/**
+ * Photos come from Wikimedia Commons. The dress photo is CC BY 2.0 (credit below, shown in the footer);
+ * the other two are CC0. Replace them with your own product photos before launch.
+ */
 export const SHOP_ITEMS: ShopItem[] = [
-  {
-    price: 4800,
-    cat: 'dress',
-    bg: '#efe6df',
-    svg: '<svg viewBox="0 0 100 130" aria-hidden="true"><path d="M41 6l2 26M59 6l-2 26" stroke="#7a1f3d" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M36 30q14 9 28 0l-3 26q-11 5-22 0z" fill="#7a1f3d"/><path d="M39 55q11 5 22 0l23 68q-34 8-68 0z" fill="#8f2150"/><path d="M39 54q11 5 22 0v6q-11 5-22 0z" fill="#d4ad63"/><path d="M50 64v58M44 63L33 122M56 63l11 59" stroke="#fff" stroke-opacity=".16" stroke-width="1.5" fill="none"/></svg>',
-  },
-  {
-    price: 850,
-    cat: 'beauty',
-    bg: '#ebe3dc',
-    svg: '<svg viewBox="0 0 100 130" aria-hidden="true"><rect x="26" y="66" width="22" height="50" rx="4" fill="#2a2429"/><rect x="26" y="52" width="22" height="16" rx="2" fill="#d4ad63"/><path d="M28 52V36q9-14 18 0v16z" fill="#8f2150"/><path d="M28 40q9-6 18 0" stroke="#fff" stroke-opacity=".25" fill="none"/><rect x="62" y="38" width="11" height="78" rx="5.500" fill="#3a2f33"/><rect x="62" y="38" width="11" height="16" rx="5.500" fill="#d4ad63"/><path d="M62 94h11" stroke="#d4ad63" stroke-width="2"/></svg>',
-  },
-  {
-    price: 900,
-    cat: 'scarf',
-    bg: '#f0eae0',
-    svg: '<svg viewBox="0 0 100 130" aria-hidden="true"><path d="M14 22q36-16 72 0l-6 94q-30 12-60 0z" fill="#f8f3ea" stroke="#d9cdb8" stroke-width="1.500"/><path d="M16 100q34 12 68 0" fill="none" stroke="#c4a05a" stroke-width="5"/><path d="M17 108q33 11 66 0" fill="none" stroke="#c4a05a" stroke-width="1.500"/><path d="M15 32q35-14 70 0" fill="none" stroke="#d9cdb8" stroke-width="1.500"/><path d="M30 50l6 8-6 8-6-8zM50 56l6 8-6 8-6-8zM70 50l6 8-6 8-6-8z" fill="#c4a05a" fill-opacity=".45"/></svg>',
-  },
+  { price: 4800, cat: 'dress', img: '/images/dress.jpg', pos: '58% 30%', credit: 'Dress photo: msafari2425 on Flickr, CC BY 2.0' },
+  { price: 850, cat: 'beauty', img: '/images/cosmetics.jpg', pos: '50% 50%' },
+  { price: 900, cat: 'scarf', img: '/images/scarf.jpg', pos: '48% 50%' },
 ];
 export const SHOP_PRICES = SHOP_ITEMS.map((i) => i.price);
 

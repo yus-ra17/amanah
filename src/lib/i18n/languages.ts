@@ -92,3 +92,29 @@ export function matchSpokenLang(phrases: string[]): ShopLang | null {
   }
   return null;
 }
+
+/**
+ * Spoken digits → numerals, for PINs and prices said one digit at a time
+ * ("አራት ስምንት ዜሮ ዜሮ" → "4800"). Speech-to-text often writes numbers as words.
+ * Drafts: native speakers should extend these lists.
+ */
+const DIGIT_WORDS: Record<string, string> = {
+  // English
+  zero: '0', oh: '0', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9',
+  // Amharic
+  'ዜሮ': '0', 'አንድ': '1', 'ሁለት': '2', 'ሶስት': '3', 'ሦስት': '3', 'አራት': '4', 'አምስት': '5', 'ስድስት': '6', 'ሰባት': '7', 'ስምንት': '8', 'ዘጠኝ': '9',
+  // Afaan Oromoo
+  zeeroo: '0', tokko: '1', lama: '2', sadii: '3', afur: '4', shan: '5', jaha: '6', torba: '7', saddeet: '8', sagal: '9',
+  // Tigrinya
+  'ሓደ': '1', 'ክልተ': '2', 'ሰለስተ': '3', 'ኣርባዕተ': '4', 'ሓሙሽተ': '5', 'ሽዱሽተ': '6', 'ሸውዓተ': '7', 'ሸሞንተ': '8', 'ትሽዓተ': '9',
+};
+
+export function digitsFromSpeech(text: string): string {
+  const out: string[] = [];
+  for (const raw of text.toLowerCase().split(/[\s,.;:!?፣።፤፥-]+/)) {
+    if (!raw) continue;
+    if (/^\d+$/.test(raw)) out.push(raw);
+    else if (DIGIT_WORDS[raw]) out.push(DIGIT_WORDS[raw]);
+  }
+  return out.join('');
+}
