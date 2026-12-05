@@ -17,15 +17,13 @@ type Props = {
   onLang: (l: ShopLang) => void;
   cart: number[];
   onAdd: (index: number) => void;
-  onRemove: (position: number) => void;
   /** Returns true if the number opened the safety space. */
   onSecret: (digits: string) => Promise<boolean>;
 };
 
 type Category = 'all' | 'dress' | 'beauty' | 'scarf';
 
-export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecret }: Props) {
-  const [view, setView] = useState<'home' | 'cart'>('home');
+export default function ShopFront({ lang, onLang, cart, onAdd, onSecret }: Props) {
   const [current, setCurrent] = useState<number | null>(null);
   const [botOpen, setBotOpen] = useState(false);
   const [category, setCategory] = useState<Category>('all');
@@ -40,14 +38,13 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
 
   // Cards fade in as they scroll into view.
   useEffect(() => {
-    if (view !== 'home') return;
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))),
       { threshold: 0.15 },
     );
     document.querySelectorAll('.reveal:not(.in)').forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [view, category]);
+  }, [category]);
   const text = shopText(lang);
   const s = (k: ShopKey) => text[k] as string;
 
@@ -65,9 +62,6 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
 
   const categories: { key: Category; label: string }[] = [
     { key: 'all', label: s('all') },
-    { key: 'dress', label: s('cDress') },
-    { key: 'beauty', label: s('cBeauty') },
-    { key: 'scarf', label: s('cScarf') },
   ];
 
   return (
@@ -79,16 +73,13 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
           // Speak a welcome in the chosen language (this click lets the browser play audio).
           speakLines([{ text: shopText(l).welcome, lang: l }]);
         }}
-        cartCount={cart.length}
-        onHome={() => setView('home')}
-        onCart={() => setView('cart')}
+        onHome={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         voiceState={voice.state}
         onVoice={voice.toggle}
       />
       <p className="vstatus" role="status" aria-live="polite">{voice.status}</p>
 
-      {view === 'home' ? (
-        <main className="shopmain">
+      <main className="shopmain">
           <section className="hero">
             <div className="herotxt">
               <span className="eyebrow">Amanah</span>
@@ -145,10 +136,7 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
             <Logo size={28} wordSize="1.1rem" />
             <p>{s('sample')}</p>
           </footer>
-        </main>
-      ) : (
-        <Cart lang={lang} cart={cart} onBack={() => setView('home')} onRemove={onRemove} />
-      )}
+      </main>
 
       {current !== null && <div className="scrim" onClick={() => setCurrent(null)} aria-hidden="true" />}
       {current !== null && (
@@ -180,12 +168,10 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
   );
 }
 
-function NavBar({ lang, onLang, cartCount, onHome, onCart, voiceState, onVoice }: {
+function NavBar({ lang, onLang, onHome, voiceState, onVoice }: {
   lang: ShopLang;
   onLang: (l: ShopLang) => void;
-  cartCount: number;
   onHome: () => void;
-  onCart: () => void;
   voiceState: 'idle' | 'speaking' | 'listening';
   onVoice: () => void;
 }) {
@@ -250,10 +236,6 @@ function NavBar({ lang, onLang, cartCount, onHome, onCart, voiceState, onVoice }
           )}
         </div>
 
-        <button type="button" className="cartb" aria-label={s('cart')} onClick={onCart}>
-          <BagIcon />
-          {cartCount > 0 && <b key={cartCount} className="bump">{cartCount}</b>}
-        </button>
       </div>
     </header>
   );
@@ -373,45 +355,6 @@ function ProductSheet({ lang, index, total, onAdd, onSecret, onClose }: {
     </div>
   );
 }
-
-function Cart({ lang, cart, onBack, onRemove }: { lang: ShopLang; cart: number[]; onBack: () => void; onRemove: (p: number) => void }) {
-  const s = (k: ShopKey) => shopText(lang)[k] as string;
-  const [soon, setSoon] = useState(false);
-  const total = cart.reduce((sum, i) => sum + SHOP_ITEMS[i].price, 0);
-  return (
-    <section className="tv" aria-label={s('cart')}>
-      <div className="thead">
-        <button type="button" className="chipb" aria-label={s('back')} onClick={onBack}>←</button>
-        <h1 className="ttl" style={{ flex: 1 }}>{s('cart')}</h1>
-      </div>
-      <div>
-        {cart.length === 0 && <p className="tmut">{s('empty')}</p>}
-        {cart.map((i, pos) => (
-          <div key={pos} className="crow">
-            <span>{shopText(lang).items[i]}</span>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              {formatBirr(SHOP_ITEMS[i].price)} {s('birr')}
-              <button type="button" className="chipb" aria-label={s('remove')} onClick={() => onRemove(pos)}>✕</button>
-            </span>
-          </div>
-        ))}
-      </div>
-      <div className="crow" style={{ border: 0, fontSize: '1.15rem' }}>
-        <b>{s('total')}</b>
-        <b style={{ color: 'var(--shop)' }}>{formatBirr(total)} {s('birr')}</b>
-      </div>
-      <button type="button" className="cta" onClick={() => setSoon(true)}>{s('checkout')}</button>
-      <p className="msg" role="status">{soon ? s('soon') : ''}</p>
-    </section>
-  );
-}
-
-const BagIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M6 7h12l-1 13H7L6 7z" />
-    <path d="M9 7a3 3 0 0 1 6 0" />
-  </svg>
-);
 
 export const MicIcon = ({ stroke, size }: { stroke: string; size: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">

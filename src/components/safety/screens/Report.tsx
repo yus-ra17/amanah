@@ -1,22 +1,46 @@
 ﻿'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { postReport } from '@/lib/api-client';
 import { caseById, reportDetails } from '@/lib/cases';
 import { PLATFORMS, type UIKey } from '@/lib/i18n/strings';
 import { addItem, countReport, loadConfig, type ReportPayload } from '@/lib/vault';
 import { ct, GBV_NUMBER } from '@/lib/consult';
+import { addisListenLang, canRecord, listenAddis, type Recording } from '@/lib/addis/client';
 import type { Lang } from '@/lib/i18n/strings';
 import { both, orgName, orgRole, type ReportDraft, useSafety, useSay } from '../context';
 import { BackButton, Card, Pick } from '../ui';
 
 const phoneChars = (v: string) => v.replace(/[^\d+\s-]/g, '');
 
-const STORY: Record<'label' | 'ph' | 'sms', Partial<Record<Lang, string>> & { en: string }> = {
+const STORY: Record<'mic' | 'listening' | 'label' | 'ph' | 'sms', Partial<Record<Lang, string>> & { en: string }> = {
+  mic: { en: 'Speak instead of typing', am: 'ከመጻፍ ይልቅ ተናገሪ', om: 'Barreessuu irra dubbadhu', ti: 'ካብ ምጽሓፍ ተዛረቢ', ar: 'تحدثي بدل الكتابة', so: 'Hadal halkii aad qori lahayd' },
+  listening: { en: 'Listening… speak now. Tap again to stop.', am: 'እያዳመጥኩ ነው… አሁን ተናገሪ። ለማቆም እንደገና ንኪ።', om: 'Dhaggeeffachaa jira… amma dubbadhu.', ti: 'ይሰምዕ ኣለኹ… ሕጂ ተዛረቢ።', ar: 'أستمع… تحدثي الآن. اضغطي مرة أخرى للإيقاف.', so: 'Waan dhegaysanayaa… hadda hadal.' },
   label: { en: 'Tell what happened in your own words (optional)', am: 'የሆነውን በራስሽ ቃላት ጻፊ (ካስፈለገ)', om: 'Waan ta\'e jechoota keetiin barreessi (filannoo)', ti: 'ዝኾነ ብቃላትኪ ጽሓፊ (ኣማራጺ)', ar: 'اكتبي ما حدث بكلماتكِ (اختياري)', so: 'Ku qor waxa dhacay ereyadaada (ikhtiyaari)' },
   ph: { en: 'Write anything you want them to know…', am: 'እንዲያውቁት የምትፈልጊውን ሁሉ ጻፊ…', om: 'Waan akka beekan barbaaddu barreessi…', ti: 'ክፈልጡዎ እትደልዪ ዝኾነ ጽሓፊ…', ar: 'اكتبي أي شيء تريدين أن يعرفوه…', so: 'Qor wax kasta oo aad rabto inay ogaadaan…' },
   sms: { en: 'Your report also opens as an SMS to {n}. Press send in your SMS app.', am: 'ሪፖርትሽ ወደ {n} እንደ SMS ይከፈታል። በSMS መተግበሪያሽ ላኪ የሚለውን ንኪ።', om: 'Gabaasni kee gara {n}tti akka SMS banama. App SMS keessatti ergi tuqi.', ti: 'ጸብጻብኪ ናብ {n} ከም SMS ይኽፈት። ኣብ SMS መተግበሪኺ ስደዲ ጠውቒ።', ar: 'يُفتح بلاغكِ أيضًا كرسالة SMS إلى {n}. اضغطي إرسال في تطبيق الرسائل.', so: 'Warbixintaadu waxay sidoo kale u furmaysaa SMS ahaan {n}. Riix dir ee app-ka SMS.' },
 };
+/** Dictation: records her voice and returns what she said, in whatever language she spoke. */
+function useDictation(lang: Lang, onText: (text: string) => void) {
+  const rec = useRef<Recording | null>(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => () => rec.current?.cancel(), []);
+  const toggle = () => {
+    if (rec.current) return rec.current.stop();
+    if (!canRecord()) return;
+    const prefer = lang === 'en' ? 'en' : addisListenLang(lang as never) ?? 'en';
+    const r = listenAddis('auto', 30000, prefer);
+    rec.current = r;
+    setOn(true);
+    r.result.then((text) => {
+      rec.current = null;
+      setOn(false);
+      if (text) onText(text);
+    });
+  };
+  return { on, toggle };
+}
+
 const st = (k: keyof typeof STORY, lang: Lang) => STORY[k][lang] ?? (lang === 'ti' ? STORY[k].am : undefined) ?? STORY[k].en;
 
 /** Her free text, split into short lines the report API accepts. */
@@ -65,6 +89,7 @@ export function Report() {
   const [showHis, setShowHis] = useState(!!(rep.num || rep.user));
   const [changeTo, setChangeTo] = useState(false);
   useSay(both('repReady'));
+  const dictate = useDictation(lang, (text) => update({ story: [flow.rep.story, text].filter(Boolean).join(' ').slice(0, 1200) }));
 
   const recipients = orgs.filter((o) => o.acceptsReports);
   const org = recipients.find((o) => o.id === rep.to) ?? recipients[0];
@@ -199,7 +224,12 @@ export function Report() {
         <label className="label" htmlFor="rep-story">✍️ {st('label', lang)}</label>
         <textarea id="rep-story" className="inp story" rows={5} maxLength={1200} placeholder={st('ph', lang)}
           value={rep.story ?? ''} onChange={(e) => update({ story: e.target.value })} />
-        <small className="mut" style={{ alignSelf: 'flex-end' }}>{(rep.story ?? '').length}/1200</small>
+        <div className="storybar">
+          <button type="button" className={`storymic ${dictate.on ? 'on' : ''}`} aria-pressed={dictate.on} onClick={dictate.toggle}>
+            🎙️ {dictate.on ? st('listening', lang) : st('mic', lang)}
+          </button>
+          <small className="mut">{(rep.story ?? '').length}/1200</small>
+        </div>
       </Card>
 
       <p className="mut">{t('contactQ')}</p>

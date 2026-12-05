@@ -72,7 +72,6 @@ export default function AmanahApp() {
           onLang={chooseLang}
           cart={cart}
           onAdd={(i) => setCart((c) => [...c, i])}
-          onRemove={(pos) => setCart((c) => c.filter((_, p) => p !== pos))}
           onSecret={onSecret}
         />
       ) : (
@@ -85,7 +84,7 @@ export default function AmanahApp() {
       )}
       {mode.kind === 'safe' && (
         <div className="fabs">
-          <ChatBot lang={safetyLang} mode="safe" />
+          <ChatBot lang={safetyLang} mode="safe" voiceFab />
         </div>
       )}
     </div>
