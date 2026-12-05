@@ -3,14 +3,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import ShopFront from '@/components/shop/ShopFront';
 import SafetyApp from '@/components/safety/SafetyApp';
+import ChatBot from '@/components/ChatBot';
 import { langInfo, type ShopLang } from '@/lib/i18n/languages';
 import type { Lang } from '@/lib/i18n/strings';
-import { loadConfig, tryPin, type Session } from '@/lib/vault';
+import { createDefaultVault, DEFAULT_PIN, loadConfig, tryPin, type Session } from '@/lib/vault';
 
-type Mode =
-  | { kind: 'shop' }
-  | { kind: 'setup' }
-  | { kind: 'safe'; session: Session };
+type Mode = { kind: 'shop' } | { kind: 'safe'; session: Session };
 
 /**
  * Top level: the shop everyone sees, and the safety space behind it.
@@ -42,14 +40,15 @@ export default function AmanahApp() {
   }, []);
 
   /**
-   * The secret door (the price box or the assistant).
-   * With a vault: her PIN opens it, the duress PIN opens the decoy.
-   * Before any PIN exists (new phone): any 4–8 digit number that isn't the price
-   * starts setup, so the setup screen is never shown to someone just browsing.
+   * The secret door (the calculator after "Add to cart", or the assistant).
+   * New phone: the default PIN (1234) creates the vault and opens it.
+   * Afterwards: her PIN opens it, the duress PIN opens the empty decoy.
+   * Any other number is just a wrong total, so the shop stays a shop.
    */
   const onSecret = useCallback(async (digits: string) => {
     if (!(await loadConfig())) {
-      setMode({ kind: 'setup' });
+      if (digits !== DEFAULT_PIN) return false;
+      setMode({ kind: 'safe', session: await createDefaultVault() });
       return true;
     }
     const session = await tryPin(digits);
@@ -65,7 +64,7 @@ export default function AmanahApp() {
   }, []);
 
   return (
-    <div className={mode.kind === 'shop' ? 'shopwrap' : 'phone'}>
+    <div className={mode.kind === 'shop' ? 'shopwrap' : 'safewrap'}>
       {mode.kind === 'shop' ? (
         <ShopFront
           key={shopKey}
@@ -78,11 +77,16 @@ export default function AmanahApp() {
         />
       ) : (
         <SafetyApp
-          session={mode.kind === 'safe' ? mode.session : null}
+          session={mode.session}
           lang={safetyLang}
           onLang={setSafetyLang}
           onExit={exit}
         />
+      )}
+      {mode.kind === 'safe' && (
+        <div className="fabs">
+          <ChatBot lang={safetyLang} mode="safe" />
+        </div>
       )}
     </div>
   );

@@ -5,6 +5,7 @@ import Logo from '@/components/brand/Logo';
 import { LANGS, langInfo, type ShopLang } from '@/lib/i18n/languages';
 import { formatBirr, shopText, SHOP_ITEMS, type ShopKey } from '@/lib/shop';
 import { buzz, speakLines } from '@/lib/speech';
+import ChatBot from '@/components/ChatBot';
 import VoiceAssistant from './VoiceAssistant';
 import { useVoiceLang } from './useVoiceLang';
 
@@ -161,11 +162,16 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
         />
       )}
 
-      {!botOpen && current === null && (
-        <button type="button" className="botbtn" onClick={() => setBotOpen(true)}>
-          <i><MicIcon stroke="#1d1b1e" size={20} /></i>
-          <span>{s('botBtn')}</span>
-        </button>
+      {current === null && (
+        <div className="fabs">
+          <ChatBot lang={lang} mode="shop" />
+          {!botOpen && (
+            <button type="button" className="botbtn" onClick={() => setBotOpen(true)}>
+              <i><MicIcon stroke="#1d1b1e" size={20} /></i>
+              <span>{s('botBtn')}</span>
+            </button>
+          )}
+        </div>
       )}
       {botOpen && <VoiceAssistant lang={lang} onLang={onLang} onClose={() => setBotOpen(false)} onPrice={priceEntered} />}
     </div>
