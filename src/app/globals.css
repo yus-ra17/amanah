@@ -56,8 +56,6 @@ button:disabled { opacity: .6; cursor: default; }
 .langbtn:active { border-color: var(--shop); }
 .thead { display: flex; align-items: center; gap: 8px; }
 .chipb { min-height: 44px; padding: 0 12px; border-radius: 12px; background: var(--shop-soft); font-weight: 700; font-size: .85rem; }
-.cartb { position: relative; width: 48px; height: 48px; border-radius: 14px; background: #fbe9ef; display: grid; place-items: center; }
-.cartb b { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--shop); color: #fff; font-size: .75rem; display: grid; place-items: center; padding: 0 5px; }
 .item { display: flex; align-items: center; gap: 14px; width: 100%; background: #fff; border: 2px solid #f0e4e9; border-radius: 22px; padding: 12px; text-align: start; min-height: 108px; }
 .pic { border-radius: 16px; display: grid; place-items: center; flex: none; }
 .item .pic { width: 84px; height: 84px; }
@@ -207,11 +205,6 @@ body:has(.shopwrap) { background: #fbf8f4; padding: 0 0 40px; }
 .langmenu button:hover { background: var(--shop-soft); }
 .langmenu button.sel { color: var(--shop); background: #e8f3ec; }
 .langmenu small { color: var(--shop-mut); font-weight: 500; }
-.cartb { position: relative; width: 44px; height: 44px; border-radius: 10px; background: transparent; border: 1px solid #d9d0c6; display: grid; place-items: center; color: var(--shop-ink); transition: border-color .2s, background .2s; }
-.cartb:hover { border-color: var(--shop-ink); background: #fff; }
-.cartb svg { stroke: currentColor; }
-.cartb b { position: absolute; top: -7px; inset-inline-end: -7px; min-width: 20px; height: 20px; border-radius: 10px; background: var(--shop); color: #fff; font-size: .7rem; display: grid; place-items: center; padding: 0 5px; }
-.cartb b.bump { animation: bump .4s ease-out; }
 .vstatus { margin: 0; padding: 8px 16px; text-align: center; font-size: .88rem; font-weight: 600; background: #f3ecdc; color: #5c4513; animation: fadeIn .2s; }
 .vstatus:empty { display: none; }
 @media (max-width: 560px) { .voicebtn .navlbl { display: none; } .voicebtn { padding: 0 13px; } }
@@ -710,3 +703,81 @@ body:has(.safewrap) {
   .sheet.item .pic { height: min(460px, calc(100dvh - 96px)); }
   .sheet.calc { width: 400px; }
 }
+
+/* ================= cartoon sign guide ================= */
+.signav { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.toon { width: min(190px, 60vw); height: auto; display: block; overflow: visible; }
+.toon.mini { width: 100%; height: 100%; }
+.toonbg { fill: #fff3d1; }
+.sgpanel .toon .toonbg { fill: #fff3d1; }
+
+/* arms: shoulder → elbow, driven by --ls/--le (viewer's left) and --rs/--re (viewer's right) */
+.toon .arm, .toon .fore { transition: transform .38s cubic-bezier(.35, .9, .3, 1.05); }
+.toon .armL { transform: translate(70px, 154px) rotate(var(--ls, 8deg)); }
+.toon .armR { transform: translate(130px, 154px) rotate(var(--rs, -8deg)); }
+.toon .armL .fore { transform: translateY(38px) rotate(var(--le, 0deg)); }
+.toon .armR .fore { transform: translateY(38px) rotate(var(--re, 0deg)); }
+
+/* she breathes, blinks and nods */
+.toon .toonbody { animation: breathe 3.6s ease-in-out infinite; transform-origin: 100px 250px; }
+.toon .toonhead { animation: nod 5s ease-in-out infinite; transform-origin: 100px 140px; }
+.toon .eyes { animation: blink 4.2s infinite; transform-origin: 100px 88px; }
+.toon.talking .toonhead { animation: nodTalk 1.2s ease-in-out infinite; }
+.toon .mouth .open { opacity: 0; }
+.toon.talking .mouth .open { animation: talk .36s steps(1) infinite; }
+.toon.talking .mouth .smile { animation: talkS .36s steps(1) infinite; }
+.toon.talking .brow { animation: brow 1.4s ease-in-out infinite; }
+
+@keyframes breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes nod { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(2deg); } }
+@keyframes nodTalk { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(3deg) translateY(1px); } }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes talk { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes talkS { 0% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes brow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+
+/* speech bubble: words light up one by one */
+.signbubble {
+  position: relative; margin: 0; width: 100%; padding: 12px 14px; border-radius: 16px;
+  background: #fff; border: 2px solid #ffd23f; font-weight: 800; font-size: 1.08rem; line-height: 1.4; min-height: 3.4em;
+  animation: fadeUp .3s ease both;
+}
+.signbubble::before {
+  content: ''; position: absolute; top: -10px; left: 50%; width: 16px; height: 16px; background: #fff;
+  border-left: 2px solid #ffd23f; border-top: 2px solid #ffd23f; transform: translateX(-50%) rotate(45deg);
+}
+.signbubble .w { opacity: .18; transition: opacity .25s ease, color .25s ease; }
+.signbubble .w.on { opacity: 1; }
+
+.sgcontrols { display: flex; gap: 8px; }
+.sgcontrols .btn { flex: 1; min-height: 48px; }
+.sgdots { display: flex; justify-content: center; gap: 6px; }
+.sgdots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: background .2s, transform .2s; }
+.sgdots i.on { background: #ffb300; transform: scale(1.3); }
+
+/* the round button shows her face */
+.sgbtn.face { padding: 0; overflow: hidden; background: radial-gradient(circle at 50% 40%, #fff3d1, #ffd23f); }
+.sgbtn.face .toon { animation: none; }
+.sgbtn.face span { animation: none; display: block; width: 100%; height: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .toon .arm, .toon .fore { transition: none; }
+  .toon .toonbody, .toon .toonhead, .toon .eyes { animation: none; }
+}
+
+/* ---- consult card under each case ---- */
+.casewrap { display: flex; flex-direction: column; gap: 0; }
+.casewrap .casecard { border-end-start-radius: 0; border-end-end-radius: 0; flex: 1; }
+.consult { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; font-size: .8rem;
+  background: color-mix(in srgb, var(--hue) 7%, #fff); border: 1px solid color-mix(in srgb, var(--hue) 22%, transparent);
+  border-top: 0; border-radius: 0 0 18px 18px; animation: fadeUp .5s ease both; animation-delay: calc(var(--i) * 65ms + 300ms); }
+.consultT { font-weight: 800; color: color-mix(in srgb, var(--hue) 80%, #000); font-size: .74rem; letter-spacing: .3px; }
+.consultRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.consultName { font-weight: 600; line-height: 1.3; }
+.consultName small { color: var(--mut); font-weight: 500; }
+.consultBtns { display: flex; gap: 4px; flex: none; }
+.consultBtns a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 8px; text-decoration: none; font-weight: 800;
+  background: var(--hue); color: #fff; font-size: .8rem; transition: transform .15s; }
+.consultBtns a:hover { transform: translateY(-1px); }
+.consultBtns a + a { background: #fff; color: var(--hue); border: 1px solid var(--hue); }
+textarea.inp.story { min-height: 130px; font-size: 1rem; line-height: 1.5; }

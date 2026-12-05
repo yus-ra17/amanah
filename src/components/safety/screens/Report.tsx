@@ -1,165 +1,42 @@
-'use client';
+﻿'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { postReport } from '@/lib/api-client';
-import { PLATFORMS, UI, type UIKey } from '@/lib/i18n/strings';
-import { shrinkImage } from '@/lib/image';
+import { caseById, reportDetails } from '@/lib/cases';
+import { PLATFORMS, type UIKey } from '@/lib/i18n/strings';
 import { addItem, countReport, loadConfig, type ReportPayload } from '@/lib/vault';
-import { both, orgName, orgRole, type ReportDraft, type Screen, useSafety, useSay } from '../context';
-import { BackButton, Card, Pick, Progress } from '../ui';
-
-const STEPS = 6;
-
-const WANTS: { value: Exclude<ReportDraft['want'], ''>; label: UIKey }[] = [
-  { value: 'money', label: 'wMoney' },
-  { value: 'marry', label: 'wMarry' },
-  { value: 'photos', label: 'wPhotos' },
-  { value: 'other', label: 'wOther' },
-];
-
-function useRep() {
-  const { flow, set } = useSafety();
-  const update = (patch: Partial<ReportDraft>) => set({ rep: { ...flow.rep, ...patch } });
-  return [flow.rep, update] as const;
-}
-
-function Step({
-  i,
-  title,
-  hint,
-  children,
-  showNav = true,
-}: {
-  i: number;
-  title: UIKey;
-  hint?: UIKey;
-  children: ReactNode;
-  showNav?: boolean;
-}) {
-  const { t, go, flow } = useSafety();
-  useSay(both(title));
-  const prev: Screen = i === 1 ? (flow.box ? 'result' : 'home') : (`r${i - 1}` as Screen);
-  const next = `r${i + 1}` as Screen;
-  return (
-    <>
-      <BackButton to={prev} />
-      <Progress i={i} n={STEPS} label="stepOf" />
-      <h1>{t(title)}</h1>
-      {hint && <p className="mut">{t(hint)}</p>}
-      {children}
-      {showNav && (
-        <div className="row" style={{ marginTop: 'auto' }}>
-          <button type="button" className="btn sec" style={{ flex: 1 }} onClick={() => go(next)}>
-            {t('skip')}
-          </button>
-          <button type="button" className="btn pri next-step" style={{ flex: 2 }} onClick={() => go(next)}>
-            {t('next')}
-          </button>
-        </div>
-      )}
-    </>
-  );
-}
+import { ct, GBV_NUMBER } from '@/lib/consult';
+import type { Lang } from '@/lib/i18n/strings';
+import { both, orgName, orgRole, type ReportDraft, useSafety, useSay } from '../context';
+import { BackButton, Card, Pick } from '../ui';
 
 const phoneChars = (v: string) => v.replace(/[^\d+\s-]/g, '');
 
-export function R1() {
-  const { t } = useSafety();
-  const [rep, update] = useRep();
-  return (
-    <Step i={1} title="r1" hint="r1h">
-      <input className="inp" inputMode="tel" autoComplete="off" aria-label={t('r1')} value={rep.num}
-        onChange={(e) => update({ num: phoneChars(e.target.value) })} />
-    </Step>
-  );
+const STORY: Record<'label' | 'ph' | 'sms', Partial<Record<Lang, string>> & { en: string }> = {
+  label: { en: 'Tell what happened in your own words (optional)', am: 'የሆነውን በራስሽ ቃላት ጻፊ (ካስፈለገ)', om: 'Waan ta\'e jechoota keetiin barreessi (filannoo)', ti: 'ዝኾነ ብቃላትኪ ጽሓፊ (ኣማራጺ)', ar: 'اكتبي ما حدث بكلماتكِ (اختياري)', so: 'Ku qor waxa dhacay ereyadaada (ikhtiyaari)' },
+  ph: { en: 'Write anything you want them to know…', am: 'እንዲያውቁት የምትፈልጊውን ሁሉ ጻፊ…', om: 'Waan akka beekan barbaaddu barreessi…', ti: 'ክፈልጡዎ እትደልዪ ዝኾነ ጽሓፊ…', ar: 'اكتبي أي شيء تريدين أن يعرفوه…', so: 'Qor wax kasta oo aad rabto inay ogaadaan…' },
+  sms: { en: 'Your report also opens as an SMS to {n}. Press send in your SMS app.', am: 'ሪፖርትሽ ወደ {n} እንደ SMS ይከፈታል። በSMS መተግበሪያሽ ላኪ የሚለውን ንኪ።', om: 'Gabaasni kee gara {n}tti akka SMS banama. App SMS keessatti ergi tuqi.', ti: 'ጸብጻብኪ ናብ {n} ከም SMS ይኽፈት። ኣብ SMS መተግበሪኺ ስደዲ ጠውቒ።', ar: 'يُفتح بلاغكِ أيضًا كرسالة SMS إلى {n}. اضغطي إرسال في تطبيق الرسائل.', so: 'Warbixintaadu waxay sidoo kale u furmaysaa SMS ahaan {n}. Riix dir ee app-ka SMS.' },
+};
+const st = (k: keyof typeof STORY, lang: Lang) => STORY[k][lang] ?? (lang === 'ti' ? STORY[k].am : undefined) ?? STORY[k].en;
+
+/** Her free text, split into short lines the report API accepts. */
+const storyLines = (story: string, room: number) => {
+  const text = story.replace(/\s+/g, ' ').trim();
+  const out: string[] = [];
+  // The report API accepts lines of at most 120 characters.
+  for (let i = 0; i < text.length && out.length < room; i += 105) out.push(`Her words: ${text.slice(i, i + 105)}`);
+  return out;
+};
+
+/** Opens her SMS app with the report addressed to the GBV line. She presses send herself. */
+function openSms(body: string) {
+  const a = document.createElement('a');
+  a.href = `sms:${GBV_NUMBER}?&body=${encodeURIComponent(body)}`;
+  a.click();
 }
 
-export function R2() {
-  const { t } = useSafety();
-  const [rep, update] = useRep();
-  return (
-    <Step i={2} title="r2" hint="r2h">
-      <input className="inp" placeholder="@" autoComplete="off" aria-label={t('r2')} value={rep.user}
-        onChange={(e) => update({ user: e.target.value })} />
-      <Pick options={PLATFORMS.map((p) => ({ value: p, label: p }))} value={rep.plat} onChange={(plat) => update({ plat })} />
-    </Step>
-  );
-}
-
-export function R3() {
-  const { t } = useSafety();
-  const [rep, update] = useRep();
-  return (
-    <Step i={3} title="r3" hint="r3h">
-      <input className="inp" autoComplete="off" aria-label={t('r3')} value={rep.name} onChange={(e) => update({ name: e.target.value })} />
-    </Step>
-  );
-}
-
-export function R4() {
-  const { t, go, flow } = useSafety();
-  return (
-    <Step i={4} title="r4" showNav={false}>
-      <div className="yn">
-        {WANTS.map((w) => (
-          <button type="button" key={w.value} className={flow.rep.want === w.value ? 'sel' : ''}
-            onClick={() => go('r5', { rep: { ...flow.rep, want: w.value } })}>
-            {t(w.label)}
-          </button>
-        ))}
-      </div>
-    </Step>
-  );
-}
-
-export function R5() {
-  const { t, decoy } = useSafety();
-  const [rep, update] = useRep();
-  const pick = (file: File | undefined) => {
-    if (!file) return;
-    if (rep.img) URL.revokeObjectURL(rep.img);
-    update({ img: URL.createObjectURL(file), file });
-  };
-  return (
-    <Step i={5} title="r5" hint="r5h">
-      <input type="file" accept="image/*" className="sr" id="shot" onChange={(e) => pick(e.target.files?.[0])} />
-      <label htmlFor="shot" className="btn sec" role="button">🖼 {t('pickImg')}</label>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {rep.img && <img src={rep.img} alt="" className="thumb" />}
-      {!decoy && (
-        <label className="check">
-          <input type="checkbox" checked={rep.keep} onChange={(e) => update({ keep: e.target.checked })} />
-          {t('keepCopy')}
-        </label>
-      )}
-    </Step>
-  );
-}
-
-/** The text that goes in an SMS when there is no internet. */
-function smsText(rep: ReportDraft): string {
-  const want = WANTS.find((w) => w.value === rep.want);
-  return [
-    'Report (Amanah):',
-    rep.num && `Number: ${rep.num}`,
-    rep.user && `Username: ${rep.user}`,
-    rep.plat && `Platform: ${rep.plat}`,
-    rep.name && `Name: ${rep.name}`,
-    want && `Wants: ${UI.en[want.label]}`,
-    rep.contact !== 'none' && rep.contactNumber && `Contact me by ${rep.contact === 'sms' ? 'SMS' : 'call'}: ${rep.contactNumber}`,
-  ]
-    .filter(Boolean)
-    .join('\n');
-}
-
-export function R6() {
-  const { t, lang, go, orgs, decoy, session, setItems } = useSafety();
-  const [rep, update] = useRep();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<UIKey | null>(null);
+function useOnline() {
   const [online, setOnline] = useState(true);
-  useSay(both('r6'));
-
   useEffect(() => {
     const sync = () => setOnline(navigator.onLine);
     sync();
@@ -170,35 +47,51 @@ export function R6() {
       window.removeEventListener('offline', sync);
     };
   }, []);
+  return online;
+}
+
+/**
+ * The report, prepared automatically from the case she chose and her answers.
+ * She checks one summary card and presses Send. Adding his details is optional.
+ */
+export function Report() {
+  const { t, tx, lang, go, flow, set, orgs, decoy, session, setItems } = useSafety();
+  const c = caseById(flow.caseId!);
+  const rep = flow.rep;
+  const update = (patch: Partial<ReportDraft>) => set({ rep: { ...rep, ...patch } });
+  const online = useOnline();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<UIKey | null>(null);
+  const [showHis, setShowHis] = useState(!!(rep.num || rep.user));
+  const [changeTo, setChangeTo] = useState(false);
+  useSay(both('repReady'));
 
   const recipients = orgs.filter((o) => o.acceptsReports);
-  const org = recipients.find((o) => o.id === rep.to);
-  const included = [t('inclHis'), rep.want && t('inclWant'), rep.img && t('inclShot')].filter(Boolean).join(', ');
+  const org = recipients.find((o) => o.id === rep.to) ?? recipients[0];
+  const told = c.questions.filter((q) => flow.ans[q.k] === 'yes' || flow.ans[q.k] === 'ns');
   const wantsContact = rep.contact !== 'none';
-
-  const finish = (outcome: 'sent' | 'queued') =>
-    go(rep.img ? 'gallery' : 'calm', { rep: { ...rep, outcome } });
 
   const send = async () => {
     if (!org || busy) return;
     setError(null);
+    const finish = (outcome: 'sent' | 'queued') => go('calm', { rep: { ...rep, outcome } });
     // The decoy never sends or saves anything, but looks like it worked.
     if (decoy || !session) return finish('sent');
 
     const cfg = await loadConfig();
-    const today = new Date().toDateString();
-    if (cfg?.sent?.day === today && cfg.sent.n >= 3) return setError('limit');
+    if (cfg?.sent?.day === new Date().toDateString() && cfg.sent.n >= 3) return setError('limit');
 
     setBusy(true);
     try {
       const payload: ReportPayload = {
         orgId: org.id,
         deviceId: cfg?.deviceId ?? crypto.randomUUID(),
+        category: c.id,
+        details: [...reportDetails(c, flow.ans), ...storyLines(rep.story ?? '', 12 - reportDetails(c, flow.ans).length)],
         num: rep.num.trim(),
         user: rep.user.trim(),
         plat: rep.plat,
         name: rep.name.trim(),
-        want: rep.want,
         contact: rep.contact,
         contactNumber: wantsContact ? rep.contactNumber.trim() : '',
         lang,
@@ -208,18 +101,26 @@ export function R6() {
       if (result === 'invalid') return setError('sendFail');
 
       await countReport();
+      // Also send it to the 7711 gender-based violence line by SMS.
+      openSms(
+        [
+          `Amanah report: ${c.short.en}`,
+          ...reportDetails(c, flow.ans),
+          rep.story?.trim() && `Her words: ${rep.story.trim().slice(0, 600)}`,
+          rep.num && `His number: ${rep.num}`,
+          rep.user && `His account: ${rep.user} (${rep.plat})`,
+          rep.name && `His name: ${rep.name}`,
+          wantsContact && rep.contactNumber && `Contact her: ${rep.contactNumber} (${rep.contact})`,
+        ].filter(Boolean).join('\n'),
+      );
       const to = orgName(org, lang);
       if (result === 'retry') setItems(await addItem(session, 'outbox', { payload, to }));
       setItems(
         await addItem(session, 'log', {
-          to, num: rep.num, user: rep.user, plat: rep.plat, want: rep.want, shot: !!rep.img,
+          to, category: c.short.en, num: rep.num, user: rep.user, plat: rep.plat,
           via: result === 'ok' ? 'online' : 'queued',
         }),
       );
-      if (rep.keep && rep.file) {
-        const img = await shrinkImage(rep.file);
-        if (img) setItems(await addItem(session, 'proof', { img }));
-      }
       finish(result === 'ok' ? 'sent' : 'queued');
     } finally {
       setBusy(false);
@@ -228,92 +129,109 @@ export function R6() {
 
   return (
     <>
-      <BackButton to="r5" />
-      <Progress i={6} n={STEPS} label="stepOf" />
-      <h1>{t('r6')}</h1>
-      <p className="mut">{t('r6pick')}</p>
-      <div className="yn">
-        {recipients.map((o) => (
-          <button type="button" key={o.id} className={rep.to === o.id ? 'sel' : ''} onClick={() => update({ to: o.id })}>
-            {orgName(o, lang)}
-          </button>
-        ))}
+      <BackButton to="result" />
+      <h1>{t('repReady')}</h1>
+      <p className="mut">{t('repAuto')}</p>
+
+      <div className="repcard">
+        <div className="reprow">
+          <span className="replbl">{t('repProblem')}</span>
+          <span className="repval"><span aria-hidden="true">{c.icon}</span> {tx(c.short)}</span>
+        </div>
+        {told.length > 0 && (
+          <div className="reprow">
+            <span className="replbl">{t('repTold')}</span>
+            <ul className="replist">
+              {told.map((q) => (
+                <li key={q.k}>{tx(q)} <span className={`chip c-${flow.ans[q.k]}`}>{t(flow.ans[q.k])}</span></li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div className="reprow">
+          <span className="replbl">{t('repTo')}</span>
+          <span className="repval">📞 {GBV_NUMBER} · {ct('gbv', lang)}</span>
+        </div>
+        <div className="reprow">
+          <span className="replbl">＋</span>
+          {org ? (
+            <span className="repval">
+              {orgName(org, lang)} <small className="mut">({orgRole(org, lang)})</small>
+              {recipients.length > 1 && (
+                <button type="button" className="lnk" aria-label={t('repTo')} onClick={() => setChangeTo(!changeTo)}> ✎</button>
+              )}
+            </span>
+          ) : (
+            <span className="repval">{t('repNoOrg')}</span>
+          )}
+        </div>
+        {changeTo && (
+          <Pick
+            options={recipients.map((o) => ({ value: o.id, label: orgName(o, lang) }))}
+            value={org?.id}
+            onChange={(to) => { update({ to }); setChangeTo(false); }}
+          />
+        )}
+        <div className="reprow">
+          <span className="replbl">{t('notIncl')}</span>
+          <span className="repval mut">{wantsContact ? t('notInclTxtC') : t('notInclTxt')}</span>
+        </div>
       </div>
 
-      {org && (
-        <>
-          <Card>
-            <p><b>{t('goesTo')} </b>{orgName(org, lang)} ({orgRole(org, lang)})</p>
-            <p><b>{t('includes')} </b>{included}.</p>
-            <p><b>{t('notIncl')} </b>{wantsContact ? t('notInclTxtC') : t('notInclTxt')}</p>
-            <p className="mut">{t('complaint')}</p>
-          </Card>
-          <p className="mut">{t('contactQ')}</p>
-          <Pick
-            options={[
-              { value: 'none', label: t('cNone') },
-              { value: 'sms', label: t('cSms') },
-              { value: 'call', label: t('cCall') },
-            ]}
-            value={rep.contact}
-            onChange={(contact) => update({ contact })}
-          />
-          {wantsContact && (
-            <input className="inp" inputMode="tel" autoComplete="off" placeholder="09…" aria-label={t('contactNum')}
-              value={rep.contactNumber} onChange={(e) => update({ contactNumber: phoneChars(e.target.value) })} />
-          )}
-          {!online && <Card tone="warn">{org.sms ? t('offline') : t('queued')}</Card>}
-          {!online && org.sms && (
-            <a className="btn sec" href={`sms:${org.sms}?&body=${encodeURIComponent(smsText(rep))}`}>
-              ✉ {t('smsInstead')}
-            </a>
-          )}
-          {error && <Card tone="red">{t(error)}</Card>}
-          <button type="button" className="btn pri next-step" disabled={busy} onClick={send}>
-            {busy ? t('sending') : t('sendNow')}
-          </button>
-        </>
+      {showHis ? (
+        <Card>
+          <label className="label" htmlFor="rep-num">{t('r1')}</label>
+          <input id="rep-num" className="inp" inputMode="tel" autoComplete="off" value={rep.num}
+            onChange={(e) => update({ num: phoneChars(e.target.value) })} />
+          <label className="label" htmlFor="rep-user">{t('r2')}</label>
+          <input id="rep-user" className="inp" placeholder="@" autoComplete="off" value={rep.user}
+            onChange={(e) => update({ user: e.target.value })} />
+          <Pick options={PLATFORMS.map((p) => ({ value: p, label: p }))} value={rep.plat} onChange={(plat) => update({ plat })} />
+          <label className="label" htmlFor="rep-name">{t('r3')}</label>
+          <input id="rep-name" className="inp" autoComplete="off" value={rep.name} onChange={(e) => update({ name: e.target.value })} />
+        </Card>
+      ) : null}
+      {!showHis && (
+        <button type="button" className="btn sec" onClick={() => setShowHis(true)}>＋ {t('repHis')}</button>
       )}
-    </>
-  );
-}
 
-export function Gallery() {
-  const { t, go } = useSafety();
-  const [showHow, setShowHow] = useState(false);
-  useSay(both('galleryQ'));
-  return (
-    <>
-      <h1>{t('galleryQ')}</h1>
-      <p className="mut">{t('galleryWhy')}</p>
-      <button type="button" className="btn pri" onClick={() => setShowHow(true)}>{t('yes')}</button>
-      <button type="button" className="btn sec" onClick={() => go('calm')}>{t('no')}</button>
-      {showHow && (
-        <>
-          <Card>{t('galleryHow')}</Card>
-          <button type="button" className="btn okb next-step" onClick={() => go('calm')}>{t('cont')}</button>
-        </>
+      <Card>
+        <label className="label" htmlFor="rep-story">✍️ {st('label', lang)}</label>
+        <textarea id="rep-story" className="inp story" rows={5} maxLength={1200} placeholder={st('ph', lang)}
+          value={rep.story ?? ''} onChange={(e) => update({ story: e.target.value })} />
+        <small className="mut" style={{ alignSelf: 'flex-end' }}>{(rep.story ?? '').length}/1200</small>
+      </Card>
+
+      <p className="mut">{t('contactQ')}</p>
+      <Pick
+        options={[
+          { value: 'none', label: t('cNone') },
+          { value: 'sms', label: t('cSms') },
+          { value: 'call', label: t('cCall') },
+        ]}
+        value={rep.contact}
+        onChange={(contact) => update({ contact })}
+      />
+      {wantsContact && (
+        <input className="inp" inputMode="tel" autoComplete="off" placeholder="09…" aria-label={t('contactNum')}
+          value={rep.contactNumber} onChange={(e) => update({ contactNumber: phoneChars(e.target.value) })} />
       )}
+
+      <Card tone="ok"><p>✉ {st('sms', lang).replace('{n}', GBV_NUMBER)}</p></Card>
+      <p className="mut">{t('complaint')}</p>
+      {!online && <Card tone="warn">{t('queued')}</Card>}
+      {error && <Card tone="red">{t(error)}</Card>}
+      <button type="button" className="btn pri next-step" disabled={busy || !org} onClick={send}>
+        {busy ? t('sending') : t('sendNow')}
+      </button>
     </>
   );
 }
 
 export function Calm() {
-  const { t, go, flow, set } = useSafety();
+  const { t, go, flow } = useSafety();
   const { rep } = flow;
-  useSay({
-    en: [UI.en.calmT, UI.en.calm1, UI.en.calmDont, UI.en.calmDo].join(' '),
-    am: [UI.am.calmT, UI.am.calm1, UI.am.calmDont, UI.am.calmDo].join(' '),
-  });
-
-  // The app drops its own copy of the screenshot.
-  useEffect(() => {
-    if (rep.img) {
-      URL.revokeObjectURL(rep.img);
-      set({ rep: { ...rep, img: null, file: null } });
-    }
-  }, [rep, set]);
-
+  useSay([t('calmT'), t('calm1'), t('calmDont'), t('calmDo')].join(' '));
   return (
     <>
       <Card tone="ok">

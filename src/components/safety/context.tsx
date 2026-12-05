@@ -1,37 +1,35 @@
-'use client';
+﻿'use client';
 
 import { createContext, useContext, useEffect } from 'react';
 import type { Org } from '@/lib/directory';
-import { UI, type Answer, type Answers, type Bi, type Box, type Lang, type UIKey } from '@/lib/i18n/strings';
+import type { CaseId } from '@/lib/cases';
+import { UI, type Answer, type Answers, type Bi, type Lang, type UIKey } from '@/lib/i18n/strings';
 import { speak } from '@/lib/speech';
 import type { RestoreSource, Session, VaultItem } from '@/lib/vault';
 
 export type Screen =
-  | 'home' | 'pressure' | 'q' | 'result'
-  | 'r1' | 'r2' | 'r3' | 'r4' | 'r5' | 'r6' | 'gallery' | 'calm'
+  | 'home' | 'q' | 'result' | 'report' | 'calm'
   | 'det' | 'help' | 'rights' | 'tools'
   | 'tell' | 'fam' | 'code' | 'pre' | 'take' | 'lock' | 'minor' | 'stalk' | 'reply' | 'time' | 'proof'
-  | 'su1' | 'su2' | 'su3' | 'su4' | 'su5' | 'rs';
+  | 'su2' | 'su3' | 'su4' | 'rs';
 
 export type ReportDraft = {
   num: string;
   user: string;
   plat: string;
   name: string;
-  want: '' | 'money' | 'marry' | 'photos' | 'other';
-  img: string | null;
-  file: File | null;
-  keep: boolean;
   to: string | null;
   contact: 'none' | 'sms' | 'call';
   contactNumber: string;
+  /** What happened, in her own words (optional). */
+  story: string;
   /** result of the last send, shown on the calm screen */
   outcome?: 'sent' | 'queued';
 };
 
 export type Flow = {
   screen: Screen;
-  box: Box | null;
+  caseId: CaseId | null;
   ans: Answers;
   qi: number;
   sug: Record<string, Answer>;
@@ -44,7 +42,8 @@ export type Flow = {
   pins: { pin?: string; duress?: string; del?: string };
   code: string | null;
   restore: RestoreSource | null;
-  entryBox: Box | null;
+  /** A one-time message shown on the home screen */
+  notice: UIKey | null;
 };
 
 export const emptyReport = (prefill?: Flow['prefill']): ReportDraft => ({
@@ -52,18 +51,15 @@ export const emptyReport = (prefill?: Flow['prefill']): ReportDraft => ({
   user: prefill?.user ?? '',
   plat: prefill?.plat ?? '',
   name: '',
-  want: '',
-  img: null,
-  file: null,
-  keep: false,
   to: null,
   contact: 'none',
   contactNumber: '',
+  story: '',
 });
 
-export const initialFlow = (setup: boolean): Flow => ({
-  screen: setup ? 'su1' : 'home',
-  box: null,
+export const initialFlow = (): Flow => ({
+  screen: 'home',
+  caseId: null,
   ans: {},
   qi: 0,
   sug: {},
@@ -76,7 +72,7 @@ export const initialFlow = (setup: boolean): Flow => ({
   pins: {},
   code: null,
   restore: null,
-  entryBox: null,
+  notice: null,
 });
 
 export type SafetyCtx = {
@@ -106,18 +102,26 @@ export function useSafety(): SafetyCtx {
   return c;
 }
 
-export const translate = (lang: Lang) => (k: UIKey) => UI[lang][k] ?? UI.en[k];
+/** Untranslated text falls back to the closest complete language: Tigrinya → Amharic, the rest → English. */
+const FALLBACK: Record<Lang, 'en' | 'am'> = { en: 'en', am: 'am', ti: 'am', om: 'en', ar: 'en', so: 'en' };
 
-export const both = (k: UIKey): Bi => ({ en: UI.en[k], am: UI.am[k] ?? UI.en[k] });
+export const translate = (lang: Lang) => (k: UIKey) => UI[lang][k] ?? UI[FALLBACK[lang]][k] ?? UI.en[k];
 
-/** Reads the screen aloud when voice guidance is on. */
-export function useSay(text: Bi | null) {
-  const { voiceOn, lang } = useSafety();
-  const key = text ? text.en + text.am : '';
+/** Picks the text for a language from a multi-language object. */
+export const pick = (lang: Lang) => (o: Bi) => o[lang] || o[FALLBACK[lang]] || o.en;
+
+/** A UI string in every language, for read-aloud and similar. */
+export const both = (k: UIKey): Bi => ({
+  en: UI.en[k], am: UI.am[k] ?? UI.en[k], om: UI.om[k], ti: UI.ti[k] ?? UI.am[k], ar: UI.ar[k], so: UI.so[k],
+});
+
+/** Reads the screen aloud (in her language) when voice guidance is on. */
+export function useSay(text: Bi | string | null) {
+  const { voiceOn, lang, tx } = useSafety();
+  const words = text == null ? '' : typeof text === 'string' ? text : tx(text);
   useEffect(() => {
-    if (voiceOn && text) speak(text, lang);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [voiceOn, lang, key]);
+    if (voiceOn && words) speak(words, lang);
+  }, [voiceOn, lang, words]);
 }
 
 export const orgName = (o: Org, lang: Lang) => (lang === 'am' ? o.nameAm : o.nameEn);
