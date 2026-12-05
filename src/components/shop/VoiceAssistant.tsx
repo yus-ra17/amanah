@@ -1,0 +1,153 @@
+﻿'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { langInfo, type ShopLang } from '@/lib/i18n/languages';
+import { formatBirr, shopText, SHOP_ITEMS, type ShopKey } from '@/lib/shop';
+import { speakLines, stopSpeaking } from '@/lib/speech';
+import { MicIcon, type PriceResult } from './ShopFront';
+
+/* Minimal typing for the Web Speech recognition API (not in the DOM lib). */
+type Recognition = {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((e: { results: { 0: { transcript: string } }[] }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  abort: () => void;
+};
+type RecognitionCtor = new () => Recognition;
+
+const WORD_NUMBERS: Record<string, number> = {
+  one: 1, two: 2, three: 3,
+  'አንድ': 1, 'ሁለት': 2, 'ሶስት': 3, 'ሦስት': 3,
+  tokko: 1, lama: 2, sadii: 3,
+  'ሓደ': 1, 'ክልተ': 2, 'ሰለስተ': 3,
+  'واحد': 1, 'اثنين': 2, 'ثلاثة': 3,
+  kow: 1, labo: 2, saddex: 3,
+};
+
+type Message = { who: 'b' | 'u'; text: string };
+
+/**
+ * A small shop assistant: reads the items, listens for 1/2/3 and then the price.
+ * Saying or typing her PIN instead of the price opens the safety space.
+ * What she says at the price step is never echoed: it could be her code.
+ */
+export default function VoiceAssistant({ lang, onClose, onPrice }: {
+  lang: ShopLang;
+  onClose: () => void;
+  onPrice: (raw: string, index: number) => Promise<PriceResult>;
+}) {
+  const s = useCallback((k: ShopKey) => shopText(lang)[k] as string, [lang]);
+  const [log, setLog] = useState<Message[]>([]);
+  const [input, setInput] = useState('');
+  const [listening, setListening] = useState(false);
+  const step = useRef<{ kind: 'pick' } | { kind: 'price'; index: number }>({ kind: 'pick' });
+  const rec = useRef<Recognition | null>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+
+  const say = useCallback(
+    (text: string, who: 'b' | 'u' = 'b') => {
+      setLog((l) => [...l, { who, text }]);
+      // No voice for this language on the phone: stay silent rather than read it in the wrong voice.
+      if (who === 'b') speakLines([{ text, lang }]);
+    },
+    [lang],
+  );
+
+  useEffect(() => {
+    say(s('hi'));
+    return () => {
+      stopSpeaking();
+      rec.current?.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    logRef.current?.scrollTo({ top: 1e6 });
+  }, [log]);
+
+  const handle = async (raw: string) => {
+    const text = raw.trim();
+    if (!text) return;
+    const st = step.current;
+    if (st.kind === 'pick') {
+      say(text, 'u');
+      let n = parseInt(text.replace(/\D/g, ''), 10);
+      if (!n) {
+        const word = Object.keys(WORD_NUMBERS).find((w) => text.toLowerCase().includes(w));
+        n = word ? WORD_NUMBERS[word] : 0;
+      }
+      if (n >= 1 && n <= SHOP_ITEMS.length) {
+        step.current = { kind: 'price', index: n - 1 };
+        say(
+          s('item')
+            .replace('{n}', String(n))
+            .replace('{name}', shopText(lang).items[n - 1])
+            .replace('{p}', formatBirr(SHOP_ITEMS[n - 1].price)),
+        );
+      } else say(s('again'));
+      return;
+    }
+    say('••••', 'u');
+    const r = await onPrice(text, st.index);
+    if (r === 'added') {
+      step.current = { kind: 'pick' };
+      say(s('addedBot'));
+    } else if (r === 'mismatch') {
+      say(s('mismatch').replace('{p}', formatBirr(SHOP_ITEMS[st.index].price)));
+    }
+  };
+
+  const submit = () => {
+    const v = input;
+    setInput('');
+    handle(v);
+  };
+
+  const listen = () => {
+    const w = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor };
+    const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+    if (!Ctor) return say(s('noMic'));
+    try {
+      const r = new Ctor();
+      r.lang = langInfo(lang).recog;
+      r.interimResults = false;
+      r.maxAlternatives = 1;
+      r.onresult = (e) => handle(e.results[0][0].transcript);
+      r.onerror = () => say(s('noMic'));
+      r.onend = () => setListening(false);
+      rec.current = r;
+      setListening(true);
+      say(s('listening'));
+      r.start();
+    } catch {
+      say(s('noMic'));
+    }
+  };
+
+  return (
+    <div className="bot" role="dialog" aria-modal="true" aria-label={s('botTitle')}>
+      <div className="bothead">
+        <span style={{ flex: 1 }}>{s('botTitle')}</span>
+        <button type="button" className="chipb" aria-label={s('close')} onClick={onClose}>✕</button>
+      </div>
+      <div className="botlog" ref={logRef} aria-live="polite">
+        {log.map((m, i) => (
+          <div key={i} className={`bm ${m.who}`}>{m.text}</div>
+        ))}
+      </div>
+      <div className="botin">
+        <input inputMode="text" autoComplete="off" placeholder={s('ph')} aria-label={s('ph')} value={input}
+          onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
+        <button type="button" className="send" aria-label="Send" onClick={submit}>→</button>
+        <button type="button" className="mic" aria-pressed={listening} aria-label="Speak" onClick={listen}>
+          <MicIcon stroke="#fff" size={24} />
+        </button>
+      </div>
+    </div>
+  );
+}
