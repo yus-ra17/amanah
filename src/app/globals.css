@@ -855,3 +855,40 @@ textarea.inp.story { min-height: 130px; font-size: 1rem; line-height: 1.5; }
 .storymic { min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--pri2); color: var(--pri); font-weight: 800; font-size: .9rem; border: 1px solid color-mix(in srgb, var(--pri) 30%, transparent); }
 .storymic.on { background: var(--pri); color: #fff; animation: ring 1.4s ease-out infinite; }
 @media (max-width: 480px) { .voicefab { height: 52px; padding: 0 12px; font-size: .82rem; } }
+
+/* ================= compact hero: "Featured" visible without scrolling ================= */
+.shopmain { gap: clamp(16px, 2.5vw, 28px); }
+.hero { padding: clamp(18px, 3vw, 34px) clamp(18px, 4vw, 44px); gap: 16px; border-radius: 20px; }
+.herotxt { gap: 10px; }
+.herotxt h1 { font-size: clamp(1.45rem, 1.1rem + 1.8vw, 2.4rem); line-height: 1.15; }
+.herotxt p { font-size: .95rem; }
+.herocta { min-height: 44px; padding: 0 24px; }
+.heropic { width: clamp(64px, 8.5vw, 104px); border-radius: 12px; }
+.heropic:nth-child(2) { margin-top: 18px; }
+.hero::before { width: 260px; height: 260px; }
+.marquee { margin-block: 0; padding-block: 8px; }
+.prodhead { margin-bottom: 14px; }
+@media (max-width: 720px) {
+  .heroart { display: none; }
+  .marquee { display: none; }
+  .hero { padding: 18px; }
+  .herotxt p { font-size: .9rem; }
+}
+
+/* ---- "You can consult" bar at the top of the safety space ---- */
+.casewrap .casecard { border-radius: 18px; }
+.consultbar { position: sticky; top: 0; z-index: 8; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 10px 12px; margin-inline: -4px; border-radius: 14px; background: rgba(230, 244, 236, .96); backdrop-filter: blur(8px);
+  border: 1px solid #cfe6d8; box-shadow: 0 8px 20px rgba(11, 42, 32, .08); animation: fadeUp .4s ease both; }
+.consultbar .consultT { font-weight: 800; font-size: .78rem; color: var(--ok); margin-inline-end: 2px; }
+.consultbar a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 10px;
+  text-decoration: none; font-size: .8rem; font-weight: 600; transition: transform .15s, box-shadow .15s; }
+.consultbar a:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(0, 0, 0, .1); }
+.consultbar a b { font-size: .95rem; }
+.consultbar .cb-gbv { background: var(--ok); color: #fff; }
+.consultbar .cb-sms { background: #fff; color: var(--ok); border: 1px solid var(--ok); font-weight: 800; }
+.consultbar .cb-pol { background: #fff; color: var(--red); border: 1px solid #f1c4c4; }
+@media (max-width: 520px) {
+  .consultbar a span { display: none; }
+  .consultbar .consultT { flex-basis: 100%; }
+}

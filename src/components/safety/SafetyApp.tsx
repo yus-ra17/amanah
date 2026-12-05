@@ -3,44 +3,47 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { postReport } from '@/lib/api-client';
 import { EMERGENCY_NUMBER, IDLE_LOCK_MS } from '@/lib/config';
+import { ct, GBV_NUMBER, POLICE_NUMBER } from '@/lib/consult';
 import { loadDirectory, SAMPLE_ORGS, type Org } from '@/lib/directory';
-import type { Bi, Box, Lang } from '@/lib/i18n/strings';
+import { LANGS } from '@/lib/i18n/languages';
+import type { Lang } from '@/lib/i18n/strings';
 import { buzz, stopSpeaking } from '@/lib/speech';
 import { countReport, itemsOf, removeItem, type Session, type VaultItem } from '@/lib/vault';
-import { Ctx, initialFlow, translate, type Flow, type SafetyCtx, type Screen } from './context';
+import { Ctx, initialFlow, pick, translate, type Flow, type SafetyCtx, type Screen } from './context';
+import SignGuide from './SignGuide';
 import { Detector } from './screens/Detector';
 import { Help, Rights } from './screens/Help';
 import { Proof } from './screens/Proof';
-import { Calm, Gallery, R1, R2, R3, R4, R5, R6 } from './screens/Report';
-import { ChooseDelete, ChooseDuress, ChoosePin, RecoveryCode, Restore, Welcome } from './screens/Setup';
+import { Calm, Report } from './screens/Report';
+import { ChooseDelete, ChooseDuress, ChoosePin, Restore } from './screens/Setup';
 import {
   CodeWord, Family, LockDown, Minor, PreBlock, Reply, Stalking, TakeDown, Tell, Timeline, Tools,
 } from './screens/Tools';
-import { Home, Pressure, Question, Result } from './screens/Triage';
+import { Home, Question, Result } from './screens/Triage';
+
+/** Languages the safety space has text for (Sidama uses Amharic until it is translated). */
+const SAFETY_LANGS = LANGS.filter((l) => l.code !== 'sid');
 
 const SCREENS: Record<Screen, ComponentType> = {
-  home: Home, pressure: Pressure, q: Question, result: Result,
-  r1: R1, r2: R2, r3: R3, r4: R4, r5: R5, r6: R6, gallery: Gallery, calm: Calm,
+  home: Home, q: Question, result: Result, report: Report, calm: Calm,
   det: Detector, help: Help, rights: Rights, tools: Tools,
   tell: Tell, fam: Family, code: CodeWord, pre: PreBlock, take: TakeDown, lock: LockDown,
   minor: Minor, stalk: Stalking, reply: Reply, time: Timeline, proof: Proof,
-  su1: Welcome, su2: ChoosePin, su3: ChooseDuress, su4: ChooseDelete, su5: RecoveryCode, rs: Restore,
+  su2: ChoosePin, su3: ChooseDuress, su4: ChooseDelete, rs: Restore,
 };
 
 type Props = {
-  /** null = first-time setup */
-  session: Session | null;
-  entryBox?: Box | null;
+  session: Session;
   lang: Lang;
   onLang: (l: Lang) => void;
   /** Quick exit: forget everything and return to the shop. */
   onExit: () => void;
 };
 
-export default function SafetyApp({ session: initial, entryBox = null, lang, onLang, onExit }: Props) {
+export default function SafetyApp({ session: initial, lang, onLang, onExit }: Props) {
   const [session, setSessionState] = useState<Session | null>(initial);
   const [items, setItemsState] = useState<VaultItem[]>(initial?.items ?? []);
-  const [flow, setFlow] = useState<Flow>(() => ({ ...initialFlow(!initial), entryBox }));
+  const [flow, setFlow] = useState<Flow>(initialFlow);
   const [orgs, setOrgs] = useState<Org[]>(SAMPLE_ORGS);
   const [voiceOn, setVoiceOn] = useState(false);
   const [big, setBig] = useState(false);
@@ -62,12 +65,6 @@ export default function SafetyApp({ session: initial, entryBox = null, lang, onL
   const setSession = useCallback((s: Session) => {
     setSessionState(s);
     setItemsState(s.items);
-  }, []);
-
-  /* Open straight into a path when the shop asked for one. */
-  useEffect(() => {
-    if (initial && entryBox) go(entryBox === 'A' ? 'pressure' : 'q', { box: entryBox });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /* Help directory and report recipients. */
@@ -130,7 +127,7 @@ export default function SafetyApp({ session: initial, entryBox = null, lang, onL
   const ctx: SafetyCtx = {
     lang,
     t,
-    tx: (o: Bi) => o[lang] || o.en,
+    tx: pick(lang),
     flow,
     set,
     go,
@@ -148,10 +145,15 @@ export default function SafetyApp({ session: initial, entryBox = null, lang, onL
 
   return (
     <Ctx.Provider value={ctx}>
-      <section ref={rootRef} className="app" aria-label="Safety space">
+      <section ref={rootRef} className="app" aria-label="Safety space" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
         <div className="top">
           <div className="grow" />
-          <button type="button" className="tb" onClick={() => onLang(lang === 'en' ? 'am' : 'en')}>{t('lang')}</button>
+          <label className="sr" htmlFor="safety-lang">Language</label>
+          <select id="safety-lang" className="tb langsel" value={lang} onChange={(e) => onLang(e.target.value as Lang)}>
+            {SAFETY_LANGS.map((l) => (
+              <option key={l.code} value={l.code}>{l.native}</option>
+            ))}
+          </select>
           <button type="button" className="tb" aria-pressed={voiceOn} onClick={() => setVoiceOn(!voiceOn)}>🔊 {t('voice')}</button>
           <button
             type="button"
@@ -163,10 +165,25 @@ export default function SafetyApp({ session: initial, entryBox = null, lang, onL
           </button>
           <button type="button" className="exit" onClick={exit}>{t('exit')}</button>
         </div>
+        {!session?.decoy && (
+          <nav className="consultbar" aria-label={ct('consult', lang)}>
+            <span className="consultT">💬 {ct('consult', lang)}</span>
+            <a href={`tel:${GBV_NUMBER}`} className="cb-gbv">
+              📞 <b>{GBV_NUMBER}</b> <span>{ct('gbv', lang)} · {ct('gbvNote', lang)}</span>
+            </a>
+            <a href={`sms:${GBV_NUMBER}`} className="cb-sms" aria-label={`${ct('sms', lang)} ${GBV_NUMBER}`}>✉ SMS</a>
+            <a href={`tel:${POLICE_NUMBER}`} className="cb-pol">
+              🚓 <b>{POLICE_NUMBER}</b> <span>{ct('police', lang)}</span>
+            </a>
+          </nav>
+        )}
         {flow.danger && <a className="pol" href={`tel:${EMERGENCY_NUMBER}`}>📞 {t('police')}</a>}
-        <div className="view" aria-live="polite">
-          <View key={flow.screen} />
+        <div className={`view${flow.screen === 'home' ? ' wide' : ''}`} aria-live="polite">
+          <div className="screen" key={flow.screen}>
+            <View />
+          </div>
         </div>
+        <SignGuide root={rootRef} />
       </section>
     </Ctx.Provider>
   );

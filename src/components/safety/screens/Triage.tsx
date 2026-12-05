@@ -1,11 +1,11 @@
 ﻿'use client';
-import { contactsFor, ct } from '@/lib/consult';
 
 import { useEffect, useState, type PointerEvent } from 'react';
 import { ADVICE, adviceFor, caseById, CASES, type CaseId } from '@/lib/cases';
 import type { Answer } from '@/lib/i18n/strings';
 import { loadConfig } from '@/lib/vault';
 import { emptyReport, type Screen, useSafety, useSay } from '../context';
+import SupportOrgs from '../SupportOrgs';
 import { BackButton, Card, Progress } from '../ui';
 
 /** Starts one of the 8 cases, optionally with answers suggested by the message checker. */
@@ -42,18 +42,6 @@ export function Home() {
             <span className="casetxt">{tx(c.title)}</span>
             <span className="casego" aria-hidden="true">→</span>
           </button>
-          <div className="consult">
-            <span className="consultT">💬 {ct('consult', lang)}</span>
-            {contactsFor(c.id, lang).map((k) => (
-              <div key={k.name} className="consultRow">
-                <span className="consultName">{k.name}{k.note && <small> · {k.note}</small>}</span>
-                <span className="consultBtns">
-                  <a href={`tel:${k.number}`} aria-label={`${ct('call', lang)} ${k.number}`}>📞 {k.number}</a>
-                  {k.sms && <a href={`sms:${k.number}`} aria-label={`${ct('sms', lang)} ${k.number}`}>✉</a>}
-                </span>
-              </div>
-            ))}
-          </div>
           </div>
         ))}
       </div>
@@ -198,6 +186,7 @@ export function Result() {
           );
         })}
       </Card>
+      <SupportOrgs caseId={c.id} />
       <button type="button" className="btn pri next-step" onClick={() => go('report', { rep: emptyReport(flow.prefill) })}>
         {t('sendReport')}
       </button>
