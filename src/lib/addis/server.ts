@@ -98,3 +98,80 @@ export async function transcribe(audio: Blob, lang: AddisSttLang): Promise<strin
   const json = (await res.json()) as { data?: { text?: string } };
   return (json.data?.text ?? '').trim();
 }
+
+/* ---------- automatic language detection ---------- */
+
+/** Words a customer of this shop is likely to say, per language (item names, numbers, buying). */
+const SHOP_WORDS: Partial<Record<AddisSttLang, string[]>> = {
+  am: ['ቀሚስ', 'ነጠላ', 'ሊፕስቲክ', 'ከንፈር', 'ኩል', 'አንድ', 'ሁለት', 'ሶስት', 'ሦስት', 'ዋጋ', 'ብር', 'እፈልጋለሁ', 'ጋሪ', 'ግዛ', 'ልግዛ', 'አሳይ'],
+  ti: ['ቀሚስ', 'ነጠላ', 'ሓደ', 'ክልተ', 'ሰለስተ', 'ዋጋ', 'ብር', 'ደልየ', 'እደሊ'],
+  om: ['uffata', 'shaashii', 'tokko', 'lama', 'sadii', 'gatii', 'birrii', 'barbaada', 'bitachuu', 'gaarii'],
+  en: ['dress', 'lipstick', 'scarf', 'kohl', 'one', 'two', 'three', 'price', 'cart', 'buy', 'want', 'birr', 'netela'],
+};
+
+/**
+ * Asks the Addis language model which transcript is real speech.
+ * Each candidate came from the same recording, transcribed as a different language:
+ * only the language actually spoken gives a sensible sentence.
+ */
+async function judge(candidates: Record<string, string>, prefer: AddisSttLang): Promise<AddisSttLang | null> {
+  const key = apiKey();
+  if (!key) return null;
+  const codes = Object.keys(candidates) as AddisSttLang[];
+  const list = codes.map((c) => `${c}: ${candidates[c]}`).join('\n');
+  const prompt =
+    'A customer is speaking to the voice assistant of a small clothes and cosmetics shop (dresses, lipstick, scarves, ' +
+    'item numbers 1 to 3, prices). The same short recording was transcribed by several speech models, each assuming a ' +
+    'different language (am = Amharic, om = Afaan Oromo, ti = Tigrinya, sid = Sidama, en = English). Only the model for ' +
+    'the language actually spoken gives a sentence that makes sense for this conversation. The others give nonsense, a ' +
+    'phonetic spelling of another language, or a fluent but unrelated sentence (wrong-language English models often ' +
+    `invent one). Only if two are equally plausible, choose ${prefer}.\n${list}\n` +
+    `Reply with only one code: ${codes.join(', ')}.`;
+  try {
+    const res = await fetch(`${BASE}/api/v1/chat_generate`, {
+      method: 'POST',
+      headers: { 'x-api-key': key, 'content-type': 'application/json' },
+      body: JSON.stringify({ prompt, target_language: 'am', generation_config: { temperature: 0, maxOutputTokens: 20 } }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as { data?: { response_text?: string }; response_text?: string };
+    const answer = (json.data?.response_text ?? json.response_text ?? '').toLowerCase();
+    // Longest codes first, so "sid" is not read as part of something else.
+    return [...codes].sort((a, b) => b.length - a.length).find((c) => new RegExp(`\\b${c}\\b`).test(answer)) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Transcribes a recording without knowing its language: runs Scribe in each likely language at once,
+ * then picks the one that heard real words. `prefer` (the language the app is in) wins ties.
+ */
+export async function transcribeAuto(audio: Blob, prefer: AddisSttLang): Promise<{ text: string; lang: AddisSttLang }> {
+  // Amharic, Afaan Oromo and English always; Tigrinya or Sidama when she is already using it
+  // (their models read Amharic speech too well to tell apart reliably otherwise).
+  const langs = Array.from(new Set<AddisSttLang>([prefer, 'am', 'om', 'en']));
+  const results = await Promise.allSettled(langs.map((l) => transcribe(audio, l)));
+
+  const heard: Record<string, string> = {};
+  results.forEach((r, i) => {
+    if (r.status === 'fulfilled' && r.value) heard[langs[i]] = r.value;
+  });
+  if (results.every((r) => r.status === 'rejected')) {
+    const first = results[0] as PromiseRejectedResult;
+    throw first.reason;
+  }
+  const found = Object.keys(heard) as AddisSttLang[];
+  if (found.length === 0) return { text: '', lang: prefer };
+  if (found.length === 1) return { text: heard[found[0]], lang: found[0] };
+
+  // Fast, free check first: if only one transcript contains words this shop expects, that is the language.
+  const hasWord = (text: string, w: string) =>
+    /^[a-z]+$/.test(w) ? new RegExp(`\\b${w}\\b`, 'i').test(text) : text.includes(w); // whole words for Latin script
+  const scored = found.filter((l) => (SHOP_WORDS[l] ?? []).some((w) => hasWord(heard[l], w)));
+  if (scored.length === 1) return { text: heard[scored[0]], lang: scored[0] };
+
+  const pick = (await judge(heard, prefer)) ?? (heard[prefer] ? prefer : found[0]);
+  return { text: heard[pick] ?? heard[found[0]], lang: heard[pick] ? pick : found[0] };
+}

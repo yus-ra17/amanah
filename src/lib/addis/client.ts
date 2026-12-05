@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Browser side of the Addis AI voice: plays speech from /api/voice/tts and
  * records short clips for /api/voice/stt. The API key stays on the server.
  *
@@ -92,12 +92,18 @@ export type Recording = {
   cancel: () => void;
   /** The transcript, '' if nothing was understood, or null if listening failed. */
   result: Promise<string | null>;
+  /** With lang 'auto': the language she spoke, once the result is in. */
+  heardLang: () => AddisSttLang | 'en' | null;
 };
 
-/** Records up to `maxMs` of speech and transcribes it with Addis Scribe. */
-export function listenAddis(lang: AddisSttLang, maxMs = 12000): Recording {
+/**
+ * Records up to `maxMs` of speech and transcribes it with Addis Scribe.
+ * lang 'auto' detects which language she spoke; `prefer` (the current language) wins ties.
+ */
+export function listenAddis(lang: AddisSttLang | 'auto', maxMs = 12000, prefer?: AddisSttLang | 'en'): Recording {
   let stopFn = () => {};
   let cancelled = false;
+  let detected: AddisSttLang | 'en' | null = null;
 
   const result = (async (): Promise<string | null> => {
     let stream: MediaStream;
@@ -157,10 +163,13 @@ export function listenAddis(lang: AddisSttLang, maxMs = 12000): Recording {
     const form = new FormData();
     form.append('audio', new Blob(chunks, { type: rec.mimeType || type || 'audio/webm' }));
     form.append('lang', lang);
+    if (prefer) form.append('prefer', prefer);
     try {
       const res = await fetch('/api/voice/stt', { method: 'POST', body: form });
       if (!res.ok) return null;
-      return ((await res.json()) as { text?: string }).text ?? '';
+      const json = (await res.json()) as { text?: string; lang?: AddisSttLang | 'en' };
+      detected = json.lang ?? null;
+      return json.text ?? '';
     } catch {
       return null;
     }
@@ -173,5 +182,6 @@ export function listenAddis(lang: AddisSttLang, maxMs = 12000): Recording {
       stopFn();
     },
     result,
+    heardLang: () => detected,
   };
 }

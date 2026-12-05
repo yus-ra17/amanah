@@ -152,12 +152,14 @@ export default function VoiceAssistant({ lang: shopLang, onClose, onPrice, onLan
   };
 
   const listen = () => {
-    // Ethiopian languages: record and transcribe with Addis AI. Tap again to stop early.
-    const addisLang = addisListenLang(langRef.current);
-    if (addisLang && canRecord()) {
+    // Record and let Addis AI work out which language she spoke (Amharic, Afaan Oromo, English, ...).
+    // Arabic and Somali are not in Addis Scribe, so they keep the browser's recogniser. Tap again to stop early.
+    const current = langRef.current;
+    const prefer = current === 'en' ? 'en' : addisListenLang(current);
+    if (prefer && canRecord()) {
       if (recording.current) return recording.current.stop();
       stopSpeaking();
-      const r = listenAddis(addisLang);
+      const r = listenAddis('auto', 12000, prefer);
       recording.current = r;
       setListening(true);
       setLog((l) => [...l, { who: 'b', text: s('listening') }]); // shown, not spoken: speaking would be recorded
@@ -166,7 +168,12 @@ export default function VoiceAssistant({ lang: shopLang, onClose, onPrice, onLan
         setListening(false);
         if (text === null) listenWithBrowser(); // Addis unavailable: use the browser's recogniser
         else if (!text) say(s('again'));
-        else handle(text);
+        else {
+          // Answer in the language she actually spoke.
+          const heard = r.heardLang();
+          if (heard && heard !== langRef.current) setLang(heard);
+          handle(text);
+        }
       });
       return;
     }
