@@ -29,6 +29,24 @@ const WORD_NUMBERS: Record<string, number> = {
   kow: 1, labo: 2, saddex: 3,
 };
 
+/** Words (in any of our languages) that name each item, so "the scarf" or "ነጠላ" picks it. */
+const ITEM_WORDS: string[][] = [
+  ['dress', 'kemis', 'habesha', 'ቀሚስ', 'ሀበሻ', 'ሃበሻ', 'ሓበሻ', 'فستان', 'uffata', 'dhar'],
+  ['lipstick', 'kohl', 'makeup', 'beauty', 'cosmetic', 'ከንፈር', 'ኩል', 'ኩሕል', 'ቀለም', 'ውበት', 'ሊፕስቲክ', 'شفاه', 'كحل', 'kuul', 'miidhagina', 'quruxda'],
+  ['scarf', 'netela', 'ነጠላ', 'ሻርፕ', 'شال', 'وشاح', 'نتيلا', 'shaash'],
+];
+
+/** Which item (1-based) she means, from digits, number words or an item name. 0 if none. */
+function itemFromSpeech(text: string): number {
+  const lower = text.toLowerCase();
+  const digits = parseInt(lower.replace(/\D/g, ''), 10);
+  if (digits >= 1 && digits <= SHOP_ITEMS.length) return digits;
+  const word = Object.keys(WORD_NUMBERS).find((w) => lower.includes(w));
+  if (word) return WORD_NUMBERS[word];
+  const idx = ITEM_WORDS.findIndex((words) => words.some((w) => lower.includes(w)));
+  return idx + 1;
+}
+
 type Message = { who: 'b' | 'u'; text: string };
 
 /**
@@ -79,11 +97,7 @@ export default function VoiceAssistant({ lang, onClose, onPrice }: {
     const st = step.current;
     if (st.kind === 'pick') {
       say(text, 'u');
-      let n = parseInt(text.replace(/\D/g, ''), 10);
-      if (!n) {
-        const word = Object.keys(WORD_NUMBERS).find((w) => text.toLowerCase().includes(w));
-        n = word ? WORD_NUMBERS[word] : 0;
-      }
+      const n = itemFromSpeech(text);
       if (n >= 1 && n <= SHOP_ITEMS.length) {
         step.current = { kind: 'price', index: n - 1 };
         say(
@@ -124,7 +138,7 @@ export default function VoiceAssistant({ lang, onClose, onPrice }: {
       r.result.then((text) => {
         recording.current = null;
         setListening(false);
-        if (text === null) say(s('noMic'));
+        if (text === null) listenWithBrowser(); // Addis unavailable: use the browser's recogniser
         else if (!text) say(s('again'));
         else handle(text);
       });
@@ -147,7 +161,8 @@ export default function VoiceAssistant({ lang, onClose, onPrice }: {
       r.onend = () => setListening(false);
       rec.current = r;
       setListening(true);
-      say(s('listening'));
+      setLog((l) => [...l, { who: 'b', text: s('listening') }]); // shown, not spoken: speaking would be heard
+      stopSpeaking();
       r.start();
     } catch {
       say(s('noMic'));

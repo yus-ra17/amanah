@@ -95,7 +95,7 @@ export type Recording = {
 };
 
 /** Records up to `maxMs` of speech and transcribes it with Addis Scribe. */
-export function listenAddis(lang: AddisSttLang, maxMs = 7000): Recording {
+export function listenAddis(lang: AddisSttLang, maxMs = 12000): Recording {
   let stopFn = () => {};
   let cancelled = false;
 
@@ -119,7 +119,37 @@ export function listenAddis(lang: AddisSttLang, maxMs = 7000): Recording {
     const timer = setTimeout(() => rec.state !== 'inactive' && rec.stop(), maxMs);
     stopFn = () => rec.state !== 'inactive' && rec.stop();
     rec.start();
+
+    // Stop by itself shortly after she finishes speaking (or if she never starts).
+    let audioCtx: AudioContext | null = null;
+    let vad: ReturnType<typeof setInterval> | null = null;
+    try {
+      audioCtx = new AudioContext();
+      const analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 1024;
+      audioCtx.createMediaStreamSource(stream).connect(analyser);
+      const buf = new Uint8Array(analyser.fftSize);
+      const startedAt = Date.now();
+      let spoke = false;
+      let lastVoice = Date.now();
+      vad = setInterval(() => {
+        analyser.getByteTimeDomainData(buf);
+        let peak = 0;
+        for (const v of buf) peak = Math.max(peak, Math.abs(v - 128));
+        const now = Date.now();
+        if (peak > 10) {
+          spoke = true;
+          lastVoice = now;
+        }
+        if ((spoke && now - lastVoice > 1300) || (!spoke && now - startedAt > 6000)) stopFn();
+      }, 100);
+    } catch {
+      /* no analyser: the time limit still applies */
+    }
+
     await stopped;
+    if (vad) clearInterval(vad);
+    audioCtx?.close().catch(() => {});
     clearTimeout(timer);
     stream.getTracks().forEach((t) => t.stop());
     if (cancelled || chunks.length === 0) return cancelled ? null : '';
