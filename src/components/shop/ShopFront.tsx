@@ -154,8 +154,10 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
           key={current}
           lang={lang}
           index={current}
+          total={cart.reduce((sum, i) => sum + SHOP_ITEMS[i].price, 0)}
+          onAdd={() => onAdd(current)}
+          onSecret={onSecret}
           onClose={() => setCurrent(null)}
-          onPrice={(raw) => priceEntered(raw, current)}
         />
       )}
 
@@ -165,7 +167,7 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
           <span>{s('botBtn')}</span>
         </button>
       )}
-      {botOpen && <VoiceAssistant lang={lang} onClose={() => setBotOpen(false)} onPrice={priceEntered} />}
+      {botOpen && <VoiceAssistant lang={lang} onLang={onLang} onClose={() => setBotOpen(false)} onPrice={priceEntered} />}
     </div>
   );
 }
@@ -206,7 +208,7 @@ function NavBar({ lang, onLang, cartCount, onHome, onCart, voiceState, onVoice }
   }, [open]);
 
   return (
-    <header className={"nav ${scrolled ? 'scrolled' : ''}"}>
+    <header className={`nav ${scrolled ? 'scrolled' : ''}`}>
       <button type="button" className="navlogo" aria-label="Amanah" onClick={onHome}>
         <Logo size={36} wordSize="1.45rem" />
       </button>
@@ -257,39 +259,93 @@ const GlobeIcon = () => (
 );
 
 
-function ProductSheet({ lang, index, onClose, onPrice }: {
+/**
+ * Item sheet. "Add to cart" adds the item, then a small calculator asks for the total.
+ * The real total confirms the cart. Her PIN (1234 by default) opens the safety space.
+ * Anything else is just a wrong total.
+ */
+function ProductSheet({ lang, index, total, onAdd, onSecret, onClose }: {
   lang: ShopLang;
   index: number;
+  total: number;
+  onAdd: () => void;
+  onSecret: (digits: string) => Promise<boolean>;
   onClose: () => void;
-  onPrice: (raw: string) => Promise<PriceResult>;
 }) {
   const s = (k: ShopKey) => shopText(lang)[k] as string;
   const it = SHOP_ITEMS[index];
-  const [value, setValue] = useState('');
+  const [stage, setStage] = useState<'item' | 'calc'>('item');
+  const [display, setDisplay] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    const id = setTimeout(() => input.current?.focus(), 50);
-    return () => clearTimeout(id);
-  }, []);
+  const addToCart = () => {
+    onAdd();
+    buzz();
+    setStage('calc');
+  };
+
+  const press = (key: string) => {
+    if (busy) return;
+    setMsg(null);
+    if (key === 'C') return setDisplay('');
+    if (key === '⌫') return setDisplay((d) => d.slice(0, -1));
+    if (key === '=') return submit();
+    setDisplay((d) => (d.length < 8 ? d + key : d));
+  };
 
   const submit = async () => {
-    if (busy) return;
+    const digits = display;
+    if (!digits) return;
     setBusy(true);
-    const raw = value;
-    setValue('');
-    const r = await onPrice(raw);
-    setBusy(false);
-    if (r === 'added') {
-      setMsg({ ok: true, text: s('added') });
-      buzz();
-      setTimeout(onClose, 900);
-    } else if (r === 'mismatch') {
-      setMsg({ ok: false, text: s('mismatch').replace('{p}', formatBirr(it.price)) });
+    if (Number(digits) === total) {
+      setMsg({ ok: true, text: s('calcOk') });
+      setBusy(false);
+      setTimeout(onClose, 1400);
+      return;
     }
+    const opened = /^\d{4,8}$/.test(digits) && (await onSecret(digits));
+    setBusy(false);
+    setDisplay('');
+    if (!opened) setMsg({ ok: false, text: s('calcBad') });
   };
+
+  // Physical keyboard support while the calculator is open.
+  useEffect(() => {
+    if (stage !== 'calc') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (/^\d$/.test(e.key)) press(e.key);
+      else if (e.key === 'Enter' || e.key === '=') press('=');
+      else if (e.key === 'Backspace') press('⌫');
+      else if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  if (stage === 'calc') {
+    return (
+      <div className="sheet calc" role="dialog" aria-modal="true" aria-labelledby="calcAsk">
+        <div className="calchead">
+          <b>{s('calcTitle')}</b>
+          <span className="calcadded">✓ {s('added')}</span>
+        </div>
+        <label id="calcAsk" className="calcask">{s('calcAsk')}</label>
+        <output className="calcscreen" aria-live="polite">{display || '0'}<small>{s('birr')}</small></output>
+        <div className="calcpad">
+          {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'].map((k) => (
+            <button type="button" key={k} className={k === 'C' || k === '⌫' ? 'fn' : ''} onClick={() => press(k)}
+              aria-label={k === '⌫' ? 'Delete' : k === 'C' ? 'Clear' : k}>
+              {k}
+            </button>
+          ))}
+          <button type="button" className="eq" disabled={busy} onClick={() => press('=')}>=</button>
+        </div>
+        <p className={`msg ${msg ? (msg.ok ? 'ok' : 'no') : ''}`} role="status">{msg?.text}</p>
+        <button type="button" className="ghost" onClick={onClose}>{s('close')}</button>
+      </div>
+    );
+  }
 
   return (
     <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sName">
@@ -298,11 +354,7 @@ function ProductSheet({ lang, index, onClose, onPrice }: {
         <b id="sName" style={{ fontSize: '1.2rem' }}>{shopText(lang).items[index]}</b>
         <b style={{ color: 'var(--shop)', fontSize: '1.2rem', whiteSpace: 'nowrap' }}>{formatBirr(it.price)} {s('birr')}</b>
       </div>
-      <label htmlFor="sIn" style={{ fontWeight: 700 }}>{s('ask')}</label>
-      <input ref={input} id="sIn" className="priceIn" inputMode="numeric" maxLength={8} autoComplete="off"
-        value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
-      <button type="button" className="cta" onClick={submit}>{s('add')}</button>
-      <p className={`msg ${msg ? (msg.ok ? 'ok' : 'no') : ''}`} role="status">{msg?.text}</p>
+      <button type="button" className="cta" onClick={addToCart}>{s('add')}</button>
       <button type="button" className="ghost" onClick={onClose}>{s('close')}</button>
     </div>
   );

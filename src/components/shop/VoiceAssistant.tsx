@@ -1,7 +1,7 @@
 ﻿'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { digitsFromSpeech, langInfo, type ShopLang } from '@/lib/i18n/languages';
+import { digitsFromSpeech, LANGS, langInfo, type ShopLang } from '@/lib/i18n/languages';
 import { formatBirr, shopText, SHOP_ITEMS, type ShopKey } from '@/lib/shop';
 import { addisListenLang, canRecord, listenAddis, type Recording } from '@/lib/addis/client';
 import { speakLines, stopSpeaking } from '@/lib/speech';
@@ -54,12 +54,25 @@ type Message = { who: 'b' | 'u'; text: string };
  * Saying or typing her PIN instead of the price opens the safety space.
  * What she says at the price step is never echoed: it could be her code.
  */
-export default function VoiceAssistant({ lang, onClose, onPrice }: {
+/** Ethiopic script (Amharic, Tigrinya). */
+const ETHIOPIC = /[\u1200-\u137F]/;
+
+export default function VoiceAssistant({ lang: shopLang, onClose, onPrice, onLang }: {
   lang: ShopLang;
   onClose: () => void;
   onPrice: (raw: string, index: number) => Promise<PriceResult>;
+  /** Lets the assistant switch the whole shop to the language she is using. */
+  onLang?: (l: ShopLang) => void;
 }) {
-  const s = useCallback((k: ShopKey) => shopText(lang)[k] as string, [lang]);
+  // The assistant's own language. Starts as the shop's, changes when she picks or uses another.
+  const [lang, setLangState] = useState<ShopLang>(shopLang);
+  const langRef = useRef(lang);
+  const setLang = (l: ShopLang) => {
+    langRef.current = l;
+    setLangState(l);
+    onLang?.(l);
+  };
+  const s = useCallback((k: ShopKey) => shopText(langRef.current)[k] as string, []);
   const [log, setLog] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [listening, setListening] = useState(false);
@@ -72,10 +85,18 @@ export default function VoiceAssistant({ lang, onClose, onPrice }: {
     (text: string, who: 'b' | 'u' = 'b') => {
       setLog((l) => [...l, { who, text }]);
       // No voice for this language on the phone: stay silent rather than read it in the wrong voice.
-      if (who === 'b') speakLines([{ text, lang }]);
+      if (who === 'b') speakLines([{ text, lang: langRef.current }]);
     },
-    [lang],
+    [],
   );
+
+  /** Switch the conversation to another language and greet her in it. */
+  const switchTo = (l: ShopLang) => {
+    if (l === langRef.current) return;
+    setLang(l);
+    step.current = { kind: 'pick' };
+    say(s('hi'));
+  };
 
   useEffect(() => {
     say(s('hi'));
@@ -97,13 +118,18 @@ export default function VoiceAssistant({ lang, onClose, onPrice }: {
     const st = step.current;
     if (st.kind === 'pick') {
       say(text, 'u');
+      // She wrote or spoke in Amharic script while the assistant was in a Latin-script language: answer in Amharic.
+      if (ETHIOPIC.test(text) && !ETHIOPIC.test(shopText(langRef.current).hi)) {
+        langRef.current = 'am';
+        setLang('am');
+      }
       const n = itemFromSpeech(text);
       if (n >= 1 && n <= SHOP_ITEMS.length) {
         step.current = { kind: 'price', index: n - 1 };
         say(
           s('item')
             .replace('{n}', String(n))
-            .replace('{name}', shopText(lang).items[n - 1])
+            .replace('{name}', shopText(langRef.current).items[n - 1])
             .replace('{p}', formatBirr(SHOP_ITEMS[n - 1].price)),
         );
       } else say(s('again'));
@@ -127,7 +153,7 @@ export default function VoiceAssistant({ lang, onClose, onPrice }: {
 
   const listen = () => {
     // Ethiopian languages: record and transcribe with Addis AI. Tap again to stop early.
-    const addisLang = addisListenLang(lang);
+    const addisLang = addisListenLang(langRef.current);
     if (addisLang && canRecord()) {
       if (recording.current) return recording.current.stop();
       stopSpeaking();
@@ -153,7 +179,7 @@ export default function VoiceAssistant({ lang, onClose, onPrice }: {
     if (!Ctor) return say(s('noMic'));
     try {
       const r = new Ctor();
-      r.lang = langInfo(lang).recog;
+      r.lang = langInfo(langRef.current).recog;
       r.interimResults = false;
       r.maxAlternatives = 1;
       r.onresult = (e) => handle(e.results[0][0].transcript);
@@ -174,6 +200,14 @@ export default function VoiceAssistant({ lang, onClose, onPrice }: {
       <div className="bothead">
         <span style={{ flex: 1 }}>{s('botTitle')}</span>
         <button type="button" className="chipb" aria-label={s('close')} onClick={onClose}>✕</button>
+      </div>
+      <div className="botlangs" role="group" aria-label={s('language')}>
+        {LANGS.map((l) => (
+          <button key={l.code} type="button" lang={l.code} dir={l.dir} className={l.code === lang ? 'sel' : ''}
+            aria-pressed={l.code === lang} onClick={() => switchTo(l.code)}>
+            {l.native}
+          </button>
+        ))}
       </div>
       <div className="botlog" ref={logRef} aria-live="polite">
         {log.map((m, i) => (

@@ -358,3 +358,79 @@ body:has(.shopwrap) { background: #fbf8f4; padding: 0 0 40px; }
 @keyframes growLine { to { width: 56px; } }
 .cat { position: relative; }
 .cat.sel { animation: pop .25s ease-out; }
+
+/* ================= safety home: the 8 cards ================= */
+.homeh { animation: fadeUp .5s ease both; }
+.cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.casecard {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  min-height: 132px; padding: 14px; border-radius: 20px; text-align: start;
+  background: linear-gradient(160deg, #fff 0%, var(--soft) 100%);
+  border: 2px solid var(--line); font-weight: 700; font-size: .88rem; line-height: 1.3;
+  box-shadow: 0 2px 0 rgba(28, 34, 48, .04);
+  opacity: 0; transform: translateY(18px) scale(.96);
+  animation: cardIn .55s cubic-bezier(.2, .8, .2, 1) forwards;
+  animation-delay: calc(var(--i) * 70ms + 120ms);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.casecard::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .7) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: shine 1.1s ease forwards; animation-delay: calc(var(--i) * 70ms + 520ms);
+}
+.casecard:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(51, 70, 199, .14); border-color: var(--pri2); }
+.casecard:active { transform: scale(.97); border-color: var(--pri); }
+.caseicon {
+  width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 1.45rem;
+  background: var(--pri2); animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) both;
+  animation-delay: calc(var(--i) * 70ms + 300ms);
+}
+.casecard:nth-child(2) .caseicon, .casecard:nth-child(5) .caseicon { background: #fde7e2; }
+.casecard:nth-child(4) .caseicon, .casecard:nth-child(6) .caseicon { background: #fff4d6; }
+.casecard:nth-child(7) .caseicon, .casecard:nth-child(8) .caseicon { background: var(--okbg); }
+.casetxt { color: var(--ink); }
+.casetag { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; background: var(--pri2); color: var(--pri); font-weight: 800; font-size: .8rem; border-radius: 99px; padding: 6px 12px; }
+@media (max-width: 340px) { .cases { grid-template-columns: 1fr; } }
+
+@keyframes cardIn { to { opacity: 1; transform: none; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes shine { to { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .casecard { opacity: 1; transform: none; } }
+
+/* ================= automatic report ================= */
+.repcard { background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 4px 16px; animation: fadeUp .45s ease both; }
+.reprow { display: grid; grid-template-columns: 7.5em 1fr; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); align-items: start; }
+.reprow:first-child { border-top: 0; }
+.replbl { color: var(--mut); font-size: .85rem; font-weight: 700; }
+.repval { font-weight: 800; }
+.replist { margin: 0; padding-inline-start: 1.1em; font-weight: 700; display: flex; flex-direction: column; gap: 4px; }
+
+/* ================= shop calculator ================= */
+.sheet.calc { gap: 10px; }
+.calchead { display: flex; justify-content: space-between; align-items: center; font-size: 1.1rem; }
+.calcadded { color: var(--ok); font-weight: 800; font-size: .85rem; animation: fadeUp .35s ease both; }
+.calcask { font-weight: 700; }
+.calcscreen {
+  display: flex; justify-content: flex-end; align-items: baseline; gap: 6px;
+  background: #1d1b1e; color: #fff; border-radius: 16px; padding: 14px 18px;
+  font: 800 2rem/1.1 var(--font-body); letter-spacing: 2px; font-variant-numeric: tabular-nums; min-height: 64px;
+}
+.calcscreen small { font-size: .8rem; letter-spacing: 0; opacity: .6; }
+.calcpad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.calcpad button {
+  min-height: 56px; border-radius: 14px; background: var(--shop-soft, #f6f1f3); font-size: 1.35rem; font-weight: 800;
+  transition: transform .08s ease, background .15s ease;
+}
+.calcpad button:active { transform: scale(.94); }
+.calcpad button.fn { color: var(--shop, #c2185b); }
+.calcpad button.eq { grid-column: 1 / -1; background: var(--shop, #c2185b); color: #fff; }
+
+/* assistant language switch */
+.botlangs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 14px; border-bottom: 1px solid var(--shop-line); scrollbar-width: none; }
+.botlangs::-webkit-scrollbar { display: none; }
+.botlangs button { flex: none; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #d9d0c6; background: #fff; font-weight: 600; font-size: .85rem; transition: background .2s, color .2s; }
+.botlangs button.sel { background: var(--shop); border-color: var(--shop); color: #fff; }
+
