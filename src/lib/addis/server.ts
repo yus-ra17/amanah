@@ -1,4 +1,5 @@
 import 'server-only';
+import { createHash } from 'node:crypto';
 
 /**
  * Server-side client for Addis AI (https://docs.addisassistant.com).
@@ -44,7 +45,14 @@ export async function synthesize(text: string, lang: AddisTtsLang): Promise<{ au
   const res = await fetch(`${BASE}/api/v1/voice/generations`, {
     method: 'POST',
     headers: { 'x-api-key': key, 'content-type': 'application/json' },
-    body: JSON.stringify({ text, voice_id: voiceFor(lang), language: lang, output_format: 'mp3_44100' }),
+    body: JSON.stringify({
+      text,
+      voice_id: voiceFor(lang),
+      language: lang,
+      output_format: 'mp3_44100',
+      // Required for paid generation. Same text + voice gives the same id, so retries are not billed twice.
+      client_request_id: createHash('sha256').update(`${voiceFor(lang)}|${lang}|${text}`).digest('hex').slice(0, 40),
+    }),
     signal: AbortSignal.timeout(20_000),
   });
   if (!res.ok) throw new AddisError(res.status === 429 ? 429 : 502, `TTS failed (${res.status})`);
@@ -76,7 +84,8 @@ export async function transcribe(audio: Blob, lang: AddisSttLang): Promise<strin
   const ext = audio.type.includes('mp4') ? 'm4a' : audio.type.includes('ogg') ? 'ogg' : audio.type.includes('wav') ? 'wav' : 'webm';
   form.append('audio', audio, `speech.${ext}`);
 
-  const params = new URLSearchParams({ language: lang, backend: 'turbo' });
+  // A unique request_id is required (it lets Addis recover an interrupted request without charging twice).
+  const params = new URLSearchParams({ language: lang, backend: 'turbo', request_id: crypto.randomUUID() });
   const res = await fetch(`${BASE}/api/v1/scribe/transcribe?${params}`, {
     method: 'POST',
     headers: { 'x-api-key': key },
