@@ -35,6 +35,17 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
   });
 
   const info = langInfo(lang);
+
+  // Cards fade in as they scroll into view.
+  useEffect(() => {
+    if (view !== 'home') return;
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))),
+      { threshold: 0.15 },
+    );
+    document.querySelectorAll('.reveal:not(.in)').forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [view, category]);
   const text = shopText(lang);
   const s = (k: ShopKey) => text[k] as string;
 
@@ -86,6 +97,16 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
             </div>
           </section>
 
+          <div className="marquee" aria-hidden="true">
+            <div className="track">
+              {[0, 1].map((n) => (
+                <div key={n} className="mset">
+                  {[s('cDress'), s('cBeauty'), s('cScarf'), 'Amanah'].flatMap((w, k) => [<span key={'a' + k}>{w}</span>, <i key={'b' + k} />])}
+                </div>
+              ))}
+            </div>
+          </div>
+
           <section id="products" aria-labelledby="featured">
             <div className="prodhead">
               <h2 id="featured">{s('featured')}</h2>
@@ -101,7 +122,8 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
             <div className="pgrid">
               {SHOP_ITEMS.map((it, i) =>
                 category === 'all' || category === it.cat ? (
-                  <button type="button" key={i} className="pcard" style={{ ['--i' as string]: i }} onClick={() => setCurrent(i)}>
+                  <button type="button" key={i} className="pcard reveal" style={{ ['--i' as string]: i }} onClick={() => setCurrent(i)}
+                    onMouseMove={tilt} onMouseLeave={untilt}>
                     <span className="pimg"><img src={it.img} alt="" loading="lazy" style={{ objectPosition: it.pos }} /></span>
                     <span className="pnum" aria-hidden="true">0{i + 1}</span>
                     <span className="pnm">{text.items[i]}</span>
@@ -116,9 +138,6 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
           <footer className="shopfoot">
             <Logo size={28} wordSize="1.1rem" />
             <p>{s('sample')}</p>
-            {SHOP_ITEMS.filter((it) => it.credit).map((it) => (
-              <p key={it.img} className="credit">{it.credit}</p>
-            ))}
           </footer>
         </main>
       ) : (
@@ -330,3 +349,18 @@ export const MicIcon = ({ stroke, size }: { stroke: string; size: number }) => (
     <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
   </svg>
 );
+
+
+/** Gentle 3D tilt that follows the pointer. */
+function tilt(e: React.MouseEvent<HTMLElement>) {
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - 0.5;
+  const y = (e.clientY - r.top) / r.height - 0.5;
+  el.style.setProperty('--rx', (-y * 7).toFixed(2) + 'deg');
+  el.style.setProperty('--ry', (x * 9).toFixed(2) + 'deg');
+}
+function untilt(e: React.MouseEvent<HTMLElement>) {
+  e.currentTarget.style.setProperty('--rx', '0deg');
+  e.currentTarget.style.setProperty('--ry', '0deg');
+}

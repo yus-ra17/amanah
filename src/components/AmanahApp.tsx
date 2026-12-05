@@ -18,19 +18,12 @@ type Mode =
  */
 export default function AmanahApp() {
   const [lang, setLang] = useState<ShopLang>('en');
-  // Becomes true the first time she picks a language herself.
-  const [chosen, setChosen] = useState(false);
   // The safety space only has English and Amharic text. It opens in the closest one.
   const [safetyLang, setSafetyLang] = useState<Lang>('en');
   const [mode, setMode] = useState<Mode>({ kind: 'shop' });
   const [cart, setCart] = useState<number[]>([]);
-  const [hasVault, setHasVault] = useState<boolean | null>(null);
   // Changing this remounts the shop, which closes any open sheet or assistant.
   const [shopKey, setShopKey] = useState(0);
-
-  useEffect(() => {
-    loadConfig().then((c) => setHasVault(!!c));
-  }, []);
 
   useEffect(() => {
     document.documentElement.lang = mode.kind === 'shop' ? lang : safetyLang;
@@ -42,19 +35,23 @@ export default function AmanahApp() {
     }
   }, []);
 
-  const chooseLang = useCallback(
-    (l: ShopLang) => {
-      const first = !chosen;
-      setLang(l);
-      setChosen(true);
-      setSafetyLang(langInfo(l).safety);
-      // First open on a new phone: she sets her own PIN. There is no default.
-      if (first && hasVault === false) setMode({ kind: 'setup' });
-    },
-    [chosen, hasVault],
-  );
+  /** Changing language only translates the page. It never leaves the shop. */
+  const chooseLang = useCallback((l: ShopLang) => {
+    setLang(l);
+    setSafetyLang(langInfo(l).safety);
+  }, []);
 
+  /**
+   * The secret door (the price box or the assistant).
+   * With a vault: her PIN opens it, the duress PIN opens the decoy.
+   * Before any PIN exists (new phone): any 4–8 digit number that isn't the price
+   * starts setup, so the setup screen is never shown to someone just browsing.
+   */
   const onSecret = useCallback(async (digits: string) => {
+    if (!(await loadConfig())) {
+      setMode({ kind: 'setup' });
+      return true;
+    }
     const session = await tryPin(digits);
     if (!session) return false;
     setMode({ kind: 'safe', session });
@@ -64,7 +61,6 @@ export default function AmanahApp() {
   const exit = useCallback(() => {
     setMode({ kind: 'shop' });
     setShopKey((k) => k + 1);
-    loadConfig().then((c) => setHasVault(!!c));
     window.scrollTo(0, 0);
   }, []);
 

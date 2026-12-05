@@ -134,13 +134,14 @@ export type ShopItem = {
 };
 
 /**
- * Photos come from Wikimedia Commons. The dress photo is CC BY 2.0 (credit below, shown in the footer);
- * the other two are CC0. Replace them with your own product photos before launch.
+ * Product-only photos (no people) from Wikimedia Commons, all CC0 (no credit needed):
+ * a Metropolitan Museum gown on a dress form, a cosmetics display and a silk scarf.
+ * Replace them with your own product photos before launch.
  */
 export const SHOP_ITEMS: ShopItem[] = [
-  { price: 4800, cat: 'dress', img: '/images/dress.jpg', pos: '58% 30%', credit: 'Dress photo: msafari2425 on Flickr, CC BY 2.0' },
-  { price: 850, cat: 'beauty', img: '/images/cosmetics.jpg', pos: '50% 50%' },
-  { price: 900, cat: 'scarf', img: '/images/scarf.jpg', pos: '48% 50%' },
+  { price: 4800, cat: 'dress', img: '/images/dress.jpg', pos: '50% 40%' },
+  { price: 850, cat: 'beauty', img: '/images/cosmetics.jpg', pos: '45% 55%' },
+  { price: 900, cat: 'scarf', img: '/images/scarf.jpg', pos: '50% 50%' },
 ];
 export const SHOP_PRICES = SHOP_ITEMS.map((i) => i.price);
 

@@ -306,3 +306,55 @@ body:has(.shopwrap) { background: #fbf8f4; padding: 0 0 40px; }
 .heropic { display: block; }
 .sheet .pic { display: block; }
 .credit { font-size: .72rem; opacity: .75; }
+
+/* ================= motion pack ================= */
+@keyframes logoIn { from { opacity: 0; transform: rotate(-120deg) scale(.4); } to { opacity: 1; transform: none; } }
+@keyframes sparkle { 0%, 100% { opacity: .2; transform: scale(.5) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(45deg); } }
+@keyframes leafSway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes ringSpin { to { transform: rotate(360deg); } }
+@keyframes blobA { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-60px, 40px) scale(1.2); } }
+@keyframes blobB { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(50px, -30px) scale(1.15); } }
+@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.14); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes goldShimmer { to { background-position: 200% center; } }
+
+/* logo */
+.logomark { overflow: visible; animation: logoIn .9s cubic-bezier(.2, .8, .2, 1) both; transition: transform .4s cubic-bezier(.2, .8, .2, 1), filter .3s; filter: drop-shadow(0 4px 10px rgba(11, 61, 44, .35)); }
+.navlogo:hover .logomark, .brand:hover .logomark { transform: rotate(-10deg) scale(1.08); filter: drop-shadow(0 6px 16px rgba(201, 162, 77, .55)); }
+.logoring { stroke-dasharray: 5 3; transform-origin: 32px 32px; animation: ringSpin 40s linear infinite; }
+.logoleaf { transform-origin: 32px 39.500px; animation: leafSway 4s ease-in-out infinite; }
+.logospark { transform-origin: 48px 18.500px; animation: sparkle 3s ease-in-out infinite; }
+.brandword { font-size: inherit; background: linear-gradient(90deg, #0b2a20 0%, #166a4a 45%, #c9a24d 70%, #0b2a20 100%); background-size: 220% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: goldShimmer 6s linear infinite; }
+
+/* hero: drifting glows, slow zoom on photos */
+.hero::before, .hero .glow { content: ''; position: absolute; border-radius: 50%; filter: blur(60px); pointer-events: none; }
+.hero::before { width: 380px; height: 380px; right: -80px; top: -120px; background: rgba(217, 184, 115, .30); animation: blobA 14s ease-in-out infinite; }
+.hero::after { z-index: 0; }
+.heropic img { animation: kenburns 14s ease-in-out infinite alternate; }
+.eyebrow { background: linear-gradient(90deg, #d9b873, #fff3c9, #d9b873); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: goldShimmer 3.5s linear infinite; }
+.eyebrow::before { background: #d9b873; }
+
+/* marquee ticker */
+.marquee { overflow: hidden; margin-block: -20px; border-block: 1px solid var(--shop-line); padding-block: 14px; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.track { display: flex; width: max-content; animation: marquee 28s linear infinite; }
+.marquee:hover .track { animation-play-state: paused; }
+.mset { display: flex; align-items: center; gap: 28px; padding-inline-end: 28px; font-family: var(--font-serif); font-size: 1.3rem; font-weight: 600; color: var(--shop-ink); white-space: nowrap; }
+.mset i { width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); }
+.mset span:nth-of-type(even) { color: var(--shop); }
+
+/* product cards: scroll reveal + 3D tilt + shine */
+.pgrid { perspective: 1000px; }
+.pcard.reveal { opacity: 0; transform: translateY(36px) scale(.97); animation: none; transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--i) * 110ms); }
+.pcard.reveal.in { opacity: 1; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.pcard.reveal.in:hover { transition: transform .12s linear; transition-delay: 0s; }
+.pimg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .38) 50%, transparent 65%); transform: translateX(-120%); }
+.pcard:hover .pimg::after { transform: translateX(120%); transition: transform .9s ease; }
+.padd { position: relative; overflow: hidden; }
+.padd::before { content: ''; position: absolute; inset: 0; background: var(--shop); transform: translateY(101%); transition: transform .3s ease; z-index: -1; }
+.pcard:hover .padd { background: transparent; color: #fff; border-color: var(--shop); }
+.pcard:hover .padd::before { transform: none; }
+.padd { z-index: 0; isolation: isolate; }
+.prodhead h2::after { width: 0; animation: growLine 1s .4s ease forwards; }
+@keyframes growLine { to { width: 56px; } }
+.cat { position: relative; }
+.cat.sel { animation: pop .25s ease-out; }
