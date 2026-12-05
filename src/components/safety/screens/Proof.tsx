@@ -19,7 +19,7 @@ import { both, useSafety, useSay } from '../context';
 import { BackButton, Card } from '../ui';
 
 export function Proof() {
-  const { t, session, items, setItems, decoy } = useSafety();
+  const { t, go, session, items, setItems, decoy } = useSafety();
   const [cfg, setCfg] = useState<VaultConfig | null>(null);
   const refresh = () => loadConfig().then((c) => setCfg(c ?? null));
   useEffect(() => {
@@ -60,12 +60,21 @@ export function Proof() {
         {logs.map((i) => (
           <div key={i.id}>
             <b>{new Date(i.time).toLocaleString()}</b> → {i.data.to} ·{' '}
-            {[i.data.num, i.data.user, i.data.plat].filter(Boolean).join(', ')} · {i.data.via}
+            {[i.data.category, i.data.num, i.data.user, i.data.plat].filter(Boolean).join(', ')} · {i.data.via}
           </div>
         ))}
       </div>
 
+      {!decoy && itemsOf(items, 'recovery').length > 0 && (
+        <Card>
+          <p className="mut">{t('rcShow')}</p>
+          <div className="code" data-allowcopy="">{itemsOf(items, 'recovery')[0].data.code}</div>
+        </Card>
+      )}
       {!decoy && <Backup cfg={cfg} onDone={refresh} />}
+      {!decoy && (
+        <button type="button" className="btn sec" onClick={() => go('rs')}>{t('su1b')}</button>
+      )}
       {decoy ? <DecoyDelete /> : <Delete cfg={cfg} onChange={refresh} />}
     </>
   );

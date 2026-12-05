@@ -4,7 +4,7 @@
  */
 import { addisVoiceLang, speakAddis, stopAddis } from '@/lib/addis/client';
 import { langInfo, type ShopLang } from '@/lib/i18n/languages';
-import type { Bi, Lang } from '@/lib/i18n/strings';
+import type { Lang } from '@/lib/i18n/strings';
 
 /** Bumped on every new request so an older, still-loading one stops itself. */
 let generation = 0;
@@ -19,38 +19,13 @@ export function stopSpeaking() {
   }
 }
 
-/** Safety-space read-aloud (English or Amharic). */
-export function speak(text: Bi | null | undefined, lang: Lang, opts: { fallbackToEnglish?: boolean } = {}) {
-  if (!text || typeof window === 'undefined') return;
-  stopSpeaking();
-  const mine = generation;
-  const addis = addisVoiceLang(lang);
-  if (addis) {
-    speakAddis(text[lang] || text.en, addis, () => mine === generation).then((ok) => {
-      if (!ok && mine === generation) speakWithPhone(text, lang, opts);
-    });
-    return;
-  }
-  speakWithPhone(text, lang, opts);
-}
-
-function speakWithPhone(text: Bi, lang: Lang, opts: { fallbackToEnglish?: boolean }) {
-  if (!('speechSynthesis' in window)) return;
-  const voices = speechSynthesis.getVoices();
-  let voice = voices.find((v) => v.lang.toLowerCase().startsWith(lang));
-  let words = text[lang] || text.en;
-  let code = lang === 'am' ? 'am-ET' : 'en-US';
-  if (!voice && lang !== 'en') {
-    if (opts.fallbackToEnglish === false) return;
-    voice = voices.find((v) => v.lang.toLowerCase().startsWith('en'));
-    words = text.en;
-    code = 'en-US';
-  }
-  const u = new SpeechSynthesisUtterance(words);
-  u.lang = code;
-  if (voice) u.voice = voice;
-  u.rate = 0.95;
-  speechSynthesis.speak(u);
+/**
+ * Safety-space read-aloud of already-translated text.
+ * Amharic, Oromo and Tigrinya use Addis AI voices; Arabic, Somali and English the phone's voice.
+ */
+export function speak(text: string, lang: Lang) {
+  if (!text) return;
+  speakLines([{ text, lang }]);
 }
 
 export const buzz = () => {

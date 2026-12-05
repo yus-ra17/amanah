@@ -25,17 +25,6 @@ export function Progress({ i, n, label = 'qOf' }: { i: number; n: number; label?
   );
 }
 
-export function SignLanguage() {
-  const { t } = useSafety();
-  const [open, setOpen] = useState(false);
-  if (open) return <div className="card">🤟 {t('signNote')}</div>;
-  return (
-    <button type="button" className="lnk" onClick={() => setOpen(true)}>
-      🤟 {t('sign')}
-    </button>
-  );
-}
-
 export function Card({ tone, children }: { tone?: 'ok' | 'warn' | 'red'; children: ReactNode }) {
   return <div className={`card${tone ? ` ${tone}` : ''}`}>{children}</div>;
 }

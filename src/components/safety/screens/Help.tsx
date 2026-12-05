@@ -1,7 +1,7 @@
 'use client';
 
-import { EMERGENCY_NUMBER } from '@/lib/config';
 import { both, orgName, orgRole, useSafety, useSay } from '../context';
+import SupportOrgs from '../SupportOrgs';
 import { BackButton, Card } from '../ui';
 
 export function Help() {
@@ -11,7 +11,9 @@ export function Help() {
     <>
       <BackButton to="home" />
       <h1>{t('helpT')}</h1>
-      <a className="btn redb" href={`tel:${EMERGENCY_NUMBER}`}>📞 {t('police')}</a>
+      <SupportOrgs />
+      {/* Partner organizations from the database (hidden while only the SAMPLE placeholders exist) */}
+      {!orgs.every((o) => o.sample) && (
       <Card>
         <h2>{t('dirT')}</h2>
         {orgs.some((o) => !o.verifiedAt) && <p className="mut">{t('dirNote')}</p>}
@@ -31,6 +33,7 @@ export function Help() {
           </div>
         ))}
       </Card>
+      )}
       <button type="button" className="tool" onClick={() => go('code')}>🔑 {t('tCode')}</button>
       <button type="button" className="tool" onClick={() => go('tell')}>💬 {t('tTell')}</button>
       <button type="button" className="tool" onClick={() => go('rights')}>⚖ {t('tRights')}</button>

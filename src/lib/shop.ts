@@ -17,6 +17,8 @@ export type ShopText = {
   all: string; cDress: string; cBeauty: string; cScarf: string;
   /** Spoken when a language is chosen. */
   welcome: string;
+  sgTitle: string; sg1: string; sg2: string; sg3: string; sgShow: string; sgNoVideo: string;
+  calcTitle: string; calcAsk: string; calcOk: string; calcBad: string;
   items: string[];
 };
 
@@ -36,6 +38,8 @@ export const SHOP: Record<UiLang, ShopText> = {
     heroTitle: 'Dresses, beauty and scarves, made with care', heroSub: 'Pick something you love. Pay when the shop opens.',
     shopNow: 'Shop now', featured: 'Featured', voiceHelp: 'Voice help', all: 'All', cDress: 'Dresses', cBeauty: 'Beauty', cScarf: 'Scarves',
     welcome: 'Welcome to Amanah. Tap the voice help button at the top if you would like me to read the shop to you.',
+    sgTitle: 'Sign language help', sg1: 'Choose an item you like.', sg2: 'Tap the Add to cart button.', sg3: 'Need help? Tap the assistant button.', sgShow: 'Show me', sgNoVideo: 'Sign language video coming soon. Follow the pictures for now.',
+    calcTitle: 'Checkout', calcAsk: 'Type your total price here', calcOk: 'Total confirmed. Checkout opens when the shop launches.', calcBad: 'That does not match your total. Please try again.',
     items: ['Habesha kemis', 'Lipstick and kohl set', 'Netela scarf'],
   },
   am: {
@@ -53,6 +57,8 @@ export const SHOP: Record<UiLang, ShopText> = {
     heroTitle: 'በፍቅር የተሰሩ ቀሚሶች፣ የውበት ምርቶችና ነጠላዎች', heroSub: 'የወደድሽውን ምረጪ። ሱቁ ሲከፈት ትከፍያለሽ።',
     shopNow: 'አሁን ግዢ', featured: 'ተመራጮች', voiceHelp: 'የድምፅ እርዳታ', all: 'ሁሉም', cDress: 'ቀሚሶች', cBeauty: 'ውበት', cScarf: 'ነጠላዎች',
     welcome: 'እንኳን ወደ አማናህ በደህና መጡ። ሱቁን እንዳነብልዎ ከፈለጉ፣ ከላይ ያለውን የድምፅ እርዳታ ቁልፍ ይንኩ።',
+    sgTitle: 'የምልክት ቋንቋ እርዳታ', sg1: 'የወደድሽውን እቃ ምረጪ።', sg2: 'ወደ ጋሪ የመጨመሪያውን ቁልፍ ንኪ።', sg3: 'እርዳታ ካስፈለገሽ የረዳቱን ቁልፍ ንኪ።', sgShow: 'አሳዪኝ', sgNoVideo: 'የምልክት ቋንቋ ቪዲዮ በቅርቡ ይመጣል። ለአሁን ስዕሎቹን ተከተዪ።',
+    calcTitle: 'ክፍያ', calcAsk: 'ጠቅላላ ዋጋሽን እዚህ ጻፊ', calcOk: 'ድምሩ ተረጋግጧል። ክፍያ ሱቁ ሲከፈት ይጀምራል።', calcBad: 'ከድምርሽ ጋር አይመሳሰልም። እባክሽ እንደገና ሞክሪ።',
     items: ['የሀበሻ ቀሚስ', 'የከንፈር ቀለምና ኩል', 'ነጠላ'],
   },
   om: {
@@ -70,6 +76,8 @@ export const SHOP: Record<UiLang, ShopText> = {
     heroTitle: 'Uffata, miidhagina fi shaashii, of eeggannoodhaan hojjetame', heroSub: 'Waan jaallattu filadhu. Suuqni yeroo banamu kaffali.',
     shopNow: 'Amma bitadhu', featured: 'Filatamoo', voiceHelp: 'Gargaarsa sagalee', all: 'Hunda', cDress: 'Uffata', cBeauty: 'Miidhagina', cScarf: 'Shaashii',
     welcome: 'Baga nagaan gara Amanaah dhuftan. Suuqicha isiniif dubbisuu yoo barbaaddan, qabduu gargaarsa sagalee gubbaa tuqaa.',
+    sgTitle: 'Gargaarsa afaan mallattoo', sg1: 'Meeshaa jaallattu filadhu.', sg2: 'Qabduu gaariitti dabaluu tuqi.', sg3: 'Gargaarsa barbaaddaa? Qabduu gargaaraa tuqi.', sgShow: 'Natti agarsiisi', sgNoVideo: 'Viidiyoon afaan mallattoo dhiyootti dhufa. Ammaaf fakkiiwwan hordofi.',
+    calcTitle: 'Kaffaltii', calcAsk: 'Gatii waliigalaa asitti barreessi', calcOk: 'Waliigalli mirkanaa’eera. Kaffaltiin yeroo suuqni banamu jalqaba.', calcBad: 'Kun waliigala kee wajjin wal hin simu. Irra deebi’ii yaali.',
     items: ['Habesha kemis', 'Lipstick fi kuulii', 'Shaashii Netela'],
   },
   ti: {
@@ -87,6 +95,8 @@ export const SHOP: Record<UiLang, ShopText> = {
     heroTitle: 'ብጥንቃቐ ዝተሰርሑ ቀሚስ፣ ጌጽን ነጠላን', heroSub: 'ዝፈተኺዮ ምረጺ። እቲ ድኳን ምስ ተኸፍተ ትኸፍሊ።',
     shopNow: 'ሕጂ ግዝኢ', featured: 'ዝተመርጹ', voiceHelp: 'ሓገዝ ድምጺ', all: 'ኩሉ', cDress: 'ቀሚስ', cBeauty: 'ጌጽ', cScarf: 'ነጠላ',
     welcome: 'ናብ ኣማናህ ብደሓን መጻእኩም። ነቲ ድኳን ከንብበልኩም እንተደሊዩኩም፣ ኣብ ላዕሊ ዘሎ ናይ ድምጺ ሓገዝ መጥወቒ ጠውቑ።',
+    sgTitle: 'ሓገዝ ቋንቋ ምልክት', sg1: 'ዝፈተኽዮ ኣቕሓ ምረጺ።', sg2: 'መልጎም ናብ ጋሪ ምውሳኽ ጠውቒ።', sg3: 'ሓገዝ ትደልዪ? መልጎም ሓጋዚ ጠውቒ።', sgShow: 'ኣርእይኒ', sgNoVideo: 'ቪድዮ ቋንቋ ምልክት ቀልጢፉ ክመጽእ እዩ። ንሕጂ ነቶም ስእልታት ተኸተሊ።',
+    calcTitle: 'ክፍሊት', calcAsk: 'ጠቕላላ ዋጋኺ ኣብዚ ጽሓፊ', calcOk: 'ጠቕላላ ተረጋጊጹ። ክፍሊት እቲ ድኳን ምስ ተኸፍተ ይጅምር።', calcBad: 'ምስ ጠቕላላኺ ኣይሰማማዕን። በጃኺ እንደገና ፈትኒ።',
     items: ['ሓበሻ ቀሚስ', 'ሊፕስቲክን ኩሕልን', 'ነጠላ'],
   },
   ar: {
@@ -104,6 +114,8 @@ export const SHOP: Record<UiLang, ShopText> = {
     heroTitle: 'فساتين وجمال وأوشحة، صُنعت بعناية', heroSub: 'اختاري ما تحبينه. الدفع عند افتتاح المتجر.',
     shopNow: 'تسوقي الآن', featured: 'مميز', voiceHelp: 'مساعدة صوتية', all: 'الكل', cDress: 'فساتين', cBeauty: 'جمال', cScarf: 'أوشحة',
     welcome: 'مرحبًا بكم في أمانة. اضغطوا على زر المساعدة الصوتية في الأعلى إذا أردتم أن أقرأ لكم المتجر.',
+    sgTitle: 'مساعدة بلغة الإشارة', sg1: 'اختاري منتجًا يعجبكِ.', sg2: 'اضغطي زر الإضافة إلى السلة.', sg3: 'تحتاجين مساعدة؟ اضغطي زر المساعد.', sgShow: 'أريني', sgNoVideo: 'فيديو لغة الإشارة قريبًا. اتبعي الصور الآن.',
+    calcTitle: 'الدفع', calcAsk: 'اكتبي السعر الإجمالي هنا', calcOk: 'تم تأكيد المجموع. يبدأ الدفع عند افتتاح المتجر.', calcBad: 'هذا لا يطابق المجموع. حاولي مرة أخرى.',
     items: ['فستان حبشي', 'طقم أحمر شفاه وكحل', 'شال نتيلا'],
   },
   so: {
@@ -121,6 +133,8 @@ export const SHOP: Record<UiLang, ShopText> = {
     heroTitle: 'Dhar, quruxda iyo shaashyo, si taxadar leh loo sameeyay', heroSub: 'Dooro waxaad jeceshahay. Bixi marka dukaanku furmo.',
     shopNow: 'Hadda iibso', featured: 'La doortay', voiceHelp: 'Caawimo cod', all: 'Dhammaan', cDress: 'Dhar', cBeauty: 'Quruxda', cScarf: 'Shaashyo',
     welcome: 'Ku soo dhawaada Amanah. Riix badhanka caawinta codka ee sare haddii aad rabto inaan dukaanka kuu akhriyo.',
+    sgTitle: 'Caawimaad luuqadda calaamadaha', sg1: 'Dooro shay aad jeceshahay.', sg2: 'Taabo badhanka gaariga ku darista.', sg3: 'Caawimaad ma u baahan tahay? Taabo badhanka caawiyaha.', sgShow: 'I tus', sgNoVideo: 'Muuqaalka luuqadda calaamadaha dhowaan ayuu iman doonaa. Hadda raac sawirada.',
+    calcTitle: 'Lacag bixin', calcAsk: 'Halkan ku qor wadarta qiimahaaga', calcOk: 'Wadarta waa la xaqiijiyay. Lacag bixintu waxay furmaysaa marka dukaanku furmo.', calcBad: 'Taasi kuma eka wadartaada. Fadlan isku day mar kale.',
     items: ['Dharka Habesha', 'Lipstick iyo kuul', 'Shaashka Netela'],
   },
 };

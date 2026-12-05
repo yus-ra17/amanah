@@ -1,10 +1,12 @@
 import { redirect } from 'next/navigation';
+import { CASES } from '@/lib/cases';
 import { getServerClient } from '@/lib/supabase/server';
 import { signOut, updateReport } from './actions';
 
 export const dynamic = 'force-dynamic';
 
-const DEMANDS: Record<string, string> = { money: 'Money', marry: 'Marriage / to come back', photos: 'More photos', other: 'Something else' };
+const CATEGORY_NAME: Record<string, string> = Object.fromEntries(CASES.map((c) => [c.id, `${c.icon} ${c.short.en}`]));
+const LANG_NAME: Record<string, string> = { en: 'English', am: 'Amharic', om: 'Afaan Oromoo', ti: 'Tigrinya', ar: 'Arabic', so: 'Somali' };
 const STATUS: Record<string, string> = { new: 'New', in_progress: 'In progress', closed: 'Closed' };
 
 type Report = {
@@ -14,7 +16,8 @@ type Report = {
   offender_username: string | null;
   offender_platform: string | null;
   offender_name: string | null;
-  demand: string | null;
+  category: string | null;
+  details: string[] | null;
   contact_method: 'none' | 'sms' | 'call';
   contact_number: string | null;
   lang: string;
@@ -31,7 +34,7 @@ export default async function PartnerInbox({ searchParams }: { searchParams: Pro
   const { status } = await searchParams;
   let query = supabase
     .from('reports')
-    .select('id, created_at, offender_phone, offender_username, offender_platform, offender_name, demand, contact_method, contact_number, lang, status, partner_notes, organizations(name_en)')
+    .select('id, created_at, offender_phone, offender_username, offender_platform, offender_name, category, details, contact_method, contact_number, lang, status, partner_notes, organizations(name_en)')
     .order('created_at', { ascending: false })
     .limit(200);
   if (status && status in STATUS) query = query.eq('status', status);
@@ -65,13 +68,14 @@ export default async function PartnerInbox({ searchParams }: { searchParams: Pro
             <dt>Phone</dt><dd>{r.offender_phone ?? '—'}</dd>
             <dt>Username</dt><dd>{r.offender_username ?? '—'} {r.offender_platform ? `(${r.offender_platform})` : ''}</dd>
             <dt>Name</dt><dd>{r.offender_name ?? '—'}</dd>
-            <dt>Demand</dt><dd>{r.demand ? DEMANDS[r.demand] : '—'}</dd>
+            <dt>Problem</dt><dd>{r.category ? CATEGORY_NAME[r.category] : '—'}</dd>
+            <dt>She said</dt><dd>{r.details?.length ? r.details.join(' · ') : '—'}</dd>
             <dt>Contact her</dt>
             <dd>
               {r.contact_method === 'none'
                 ? 'Do not contact'
                 : `${r.contact_method === 'sms' ? 'SMS' : 'Call'}: ${r.contact_number ?? '(no number given)'}`}
-              {' '}· language: {r.lang === 'am' ? 'Amharic' : 'English'}
+              {' '}· language: {LANG_NAME[r.lang] ?? r.lang}
             </dd>
           </dl>
           <form action={updateReport} className="partner-form">

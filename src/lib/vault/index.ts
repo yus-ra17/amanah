@@ -24,31 +24,37 @@ import {
   unseal,
   unsealJson,
 } from '@/lib/crypto';
-import { SHOP_PRICES } from '@/lib/shop';
 import { idbGet, idbSet } from './idb';
 
-export type ItemType = 'proof' | 'log' | 'time' | 'code' | 'outbox';
+export type ItemType = 'proof' | 'log' | 'time' | 'code' | 'outbox' | 'recovery';
 
 export type ProofData = { img?: string; note?: string };
-export type LogData = { to: string; num: string; user: string; plat: string; want: string; shot: boolean; via: string };
+export type LogData = { to: string; category: string; num: string; user: string; plat: string; via: string };
 export type TimeData = { date: string; plat: string; said: string; want: string };
 export type CodeData = { phrase: string; num: string };
 export type OutboxData = { payload: ReportPayload; to: string };
+/** The recovery code of a vault created with the default PIN, kept locked so she can see it later. */
+export type RecoveryData = { code: string };
 
 export type ReportPayload = {
   orgId: string;
   deviceId: string;
+  /** One of the 8 case ids (see lib/cases.ts) */
+  category: string;
+  /** What she answered yes or not sure to, in plain English for the partner */
+  details: string[];
   num: string;
   user: string;
   plat: string;
   name: string;
-  want: string;
   contact: 'none' | 'sms' | 'call';
   contactNumber: string;
   lang: string;
 };
 
-type DataOf = { proof: ProofData; log: LogData; time: TimeData; code: CodeData; outbox: OutboxData };
+type DataOf = {
+  proof: ProofData; log: LogData; time: TimeData; code: CodeData; outbox: OutboxData; recovery: RecoveryData;
+};
 
 export type VaultItem<T extends ItemType = ItemType> = {
   id: string;
@@ -81,6 +87,8 @@ export type BackupFile = { app: 'tilf'; v: 2; rSalt: string; wrapR: Sealed; item
 export type Session = {
   decoy: boolean;
   key: CryptoKey | null;
+  /** Raw data key, kept in memory only while open, so PINs can be changed without re-encrypting. */
+  raw: Uint8Array<ArrayBuffer> | null;
   items: VaultItem[];
 };
 
@@ -89,18 +97,6 @@ const ITEMS = 'items';
 
 export const loadConfig = () => idbGet<VaultConfig>(CFG);
 export const saveConfig = (cfg: VaultConfig) => idbSet(CFG, cfg);
-
-/* ---------- PIN rules ---------- */
-
-export function pinAllowed(pin: string, others: string[]): boolean {
-  return (
-    /^\d{4,8}$/.test(pin) &&
-    !/^(\d)\1+$/.test(pin) &&
-    pin !== '1234' &&
-    !SHOP_PRICES.includes(Number(pin)) &&
-    !others.includes(pin)
-  );
-}
 
 /* ---------- open / unlock ---------- */
 
@@ -133,9 +129,9 @@ export async function tryPin(pin: string): Promise<Session | null> {
       delete cfg.delAt;
       await saveConfig(cfg);
     }
-    return { decoy: false, key, items: await readItems(key) };
+    return { decoy: false, key, raw, items: await readItems(key) };
   }
-  if (await opens(pin, cfg.dSalt, cfg.wrapD)) return { decoy: true, key: null, items: [] };
+  if (await opens(pin, cfg.dSalt, cfg.wrapD)) return { decoy: true, key: null, raw: null, items: [] };
   return null;
 }
 
@@ -204,7 +200,7 @@ export async function setupVault(pins: SetupPins, restore?: RestoreSource): Prom
   await idbSet(ITEMS, restore ? restore.backup.items : []);
 
   const key = await importDataKey(raw);
-  return { session: { decoy: false, key, items: await readItems(key) }, code };
+  return { session: { decoy: false, key, raw, items: await readItems(key) }, code };
 }
 
 /** Opens a backup with a recovery code. Throws if the code is wrong. */
@@ -266,4 +262,33 @@ export async function countReport(): Promise<boolean> {
   cfg.sent = { day, n: n + 1 };
   await saveConfig(cfg);
   return true;
+}
+
+/* ---------- the PIN ---------- */
+
+/** The one PIN that opens the safety space. */
+export const DEFAULT_PIN = '1234';
+
+/**
+ * Creates (or replaces) the vault so it opens with 1234, optionally restoring a backup.
+ * The duress PIN is a random number nobody knows; the delete PIN is 1234 (still with the
+ * 24-hour wait). A fresh vault's recovery code is kept locked inside it for her backups.
+ */
+export async function createDefaultVault(restore?: RestoreSource): Promise<Session> {
+  const randomDuress = String(10_000_000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 89_999_999));
+  const { session, code } = await setupVault({ pin: DEFAULT_PIN, duress: randomDuress, del: DEFAULT_PIN }, restore);
+  if (code) await addItem(session, 'recovery', { code });
+  return session;
+}
+
+/**
+ * Opens the safety space with 1234. A vault left over from an older version that used a
+ * different PIN can no longer be opened, so it is replaced with a fresh one.
+ */
+export async function openWithDefaultPin(): Promise<Session> {
+  if (await loadConfig()) {
+    const session = await tryPin(DEFAULT_PIN);
+    if (session && !session.decoy) return session;
+  }
+  return createDefaultVault();
 }

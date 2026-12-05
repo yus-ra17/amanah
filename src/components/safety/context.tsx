@@ -11,7 +11,7 @@ export type Screen =
   | 'home' | 'q' | 'result' | 'report' | 'calm'
   | 'det' | 'help' | 'rights' | 'tools'
   | 'tell' | 'fam' | 'code' | 'pre' | 'take' | 'lock' | 'minor' | 'stalk' | 'reply' | 'time' | 'proof'
-  | 'su2' | 'su3' | 'su4' | 'rs';
+  | 'rs';
 
 export type ReportDraft = {
   num: string;
@@ -39,7 +39,6 @@ export type Flow = {
   prefill: { num?: string; user?: string; plat?: string } | null;
   rep: ReportDraft;
   detText: string;
-  pins: { pin?: string; duress?: string; del?: string };
   code: string | null;
   restore: RestoreSource | null;
   /** A one-time message shown on the home screen */
@@ -69,7 +68,6 @@ export const initialFlow = (): Flow => ({
   prefill: null,
   rep: emptyReport(),
   detText: '',
-  pins: {},
   code: null,
   restore: null,
   notice: null,

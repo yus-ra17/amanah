@@ -6,7 +6,7 @@ import SafetyApp from '@/components/safety/SafetyApp';
 import ChatBot from '@/components/ChatBot';
 import { langInfo, type ShopLang } from '@/lib/i18n/languages';
 import type { Lang } from '@/lib/i18n/strings';
-import { createDefaultVault, DEFAULT_PIN, loadConfig, tryPin, type Session } from '@/lib/vault';
+import { DEFAULT_PIN, openWithDefaultPin, type Session } from '@/lib/vault';
 
 type Mode = { kind: 'shop' } | { kind: 'safe'; session: Session };
 
@@ -41,19 +41,11 @@ export default function AmanahApp() {
 
   /**
    * The secret door (the calculator after "Add to cart", or the assistant).
-   * New phone: the default PIN (1234) creates the vault and opens it.
-   * Afterwards: her PIN opens it, the duress PIN opens the empty decoy.
-   * Any other number is just a wrong total, so the shop stays a shop.
+   * Only 1234 opens the safety space; any other number is just a wrong total.
    */
   const onSecret = useCallback(async (digits: string) => {
-    if (!(await loadConfig())) {
-      if (digits !== DEFAULT_PIN) return false;
-      setMode({ kind: 'safe', session: await createDefaultVault() });
-      return true;
-    }
-    const session = await tryPin(digits);
-    if (!session) return false;
-    setMode({ kind: 'safe', session });
+    if (digits !== DEFAULT_PIN) return false;
+    setMode({ kind: 'safe', session: await openWithDefaultPin() });
     return true;
   }, []);
 

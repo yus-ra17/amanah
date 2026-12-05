@@ -2,19 +2,25 @@
 
 import { useMemo, useState } from 'react';
 import { detect } from '@/lib/detect';
-import { SAMPLES, UI, type Answer, type UIKey } from '@/lib/i18n/strings';
+import { SAMPLES, type Answer, type UIKey } from '@/lib/i18n/strings';
 import { addItem } from '@/lib/vault';
 import { both, emptyReport, useSafety, useSay } from '../context';
 import { BackButton, Card, SaveButton } from '../ui';
-import { useStartBox } from './Triage';
+import type { CaseId } from '@/lib/cases';
+import { useStartCase } from './Triage';
+
+/** Which of the 8 cards a detected message points to. */
+const CASE_FOR: Record<string, CaseId> = {
+  detBlack: 'threat', detBluff: 'threat', detStalk: 'tracking', detSex: 'messages', detNone: 'messages',
+};
 
 export function Detector() {
   const { t, go, set, flow, decoy, session, setItems } = useSafety();
-  const startBox = useStartBox();
+  const startCase = useStartCase();
   const [draft, setDraft] = useState(flow.detText);
   const text = flow.detText;
   const d = useMemo(() => (text.trim() ? detect(text) : null), [text]);
-  useSay(d ? { en: UI.en[d.sum], am: UI.am[d.sum] ?? UI.en[d.sum] } : both('detT'));
+  useSay(both(d ? d.sum : 'detT'));
 
   const run = (value = draft) => {
     setDraft(value);
@@ -86,7 +92,7 @@ export function Detector() {
           </Card>
 
           {(d.next === 'A' || d.next === 'C') && (
-            <button type="button" className="btn pri next-step" onClick={() => startBox(d.next as 'A' | 'C', suggestions())}>
+            <button type="button" className="btn pri next-step" onClick={() => startCase(CASE_FOR[d.sum], suggestions())}>
               {t(d.next === 'A' ? 'startA' : 'startC')}
             </button>
           )}
@@ -102,7 +108,7 @@ export function Detector() {
           {(d.nums.length > 0 || d.users.length > 0) && (
             <Card>
               <p><b>{t('found')} </b>{[...d.nums, ...d.users].join(', ')}</p>
-              <button type="button" className="btn sec" onClick={() => go('r1', { box: null, rep: emptyReport(flow.prefill) })}>
+              <button type="button" className="btn sec" onClick={() => go('report', { caseId: CASE_FOR[d.sum], ans: {}, rep: emptyReport(flow.prefill) })}>
                 {t('useInReport')}
               </button>
             </Card>

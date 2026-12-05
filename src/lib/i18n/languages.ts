@@ -42,17 +42,17 @@ export const LANGS: LangInfo[] = [
     say: ['amharic', 'amarigna', 'amarinya', 'amharinya', 'amarna', 'አማርኛ', 'أمهري', 'امهرية'],
   },
   {
-    code: 'om', native: 'Afaan Oromoo', english: 'Oromo', dir: 'ltr', ui: 'om', safety: 'en',
+    code: 'om', native: 'Afaan Oromoo', english: 'Oromo', dir: 'ltr', ui: 'om', safety: 'om',
     recog: 'om', voices: ['om', 'en'],
     say: ['oromo', 'oromoo', 'oromiffa', 'oromifa', 'oromigna', 'afaan', 'afan', 'ኦሮምኛ', 'ኦሮሞ', 'أورومو'],
   },
   {
-    code: 'ti', native: 'ትግርኛ', english: 'Tigrinya', dir: 'ltr', ui: 'ti', safety: 'am',
+    code: 'ti', native: 'ትግርኛ', english: 'Tigrinya', dir: 'ltr', ui: 'ti', safety: 'ti',
     recog: 'ti', voices: ['ti', 'am'],
     say: ['tigrinya', 'tigrigna', 'tigrinia', 'tigrina', 'ትግርኛ', 'ትግረኛ', 'تيغرينيا', 'تجرينيا'],
   },
   {
-    code: 'ar', native: 'العربية', english: 'Arabic', dir: 'rtl', ui: 'ar', safety: 'en',
+    code: 'ar', native: 'العربية', english: 'Arabic', dir: 'rtl', ui: 'ar', safety: 'ar',
     recog: 'ar-SA', voices: ['ar'],
     say: ['arabic', 'arabi', 'arabiya', 'አረብኛ', 'عربي', 'العربية', 'عربية'],
   },
@@ -62,7 +62,7 @@ export const LANGS: LangInfo[] = [
     say: ['sidama', 'sidamigna', 'sidamo', 'sidaamu', 'sidaama', 'ሲዳምኛ', 'ሲዳማ', 'سيداما'],
   },
   {
-    code: 'so', native: 'Soomaali', english: 'Somali', dir: 'ltr', ui: 'so', safety: 'en',
+    code: 'so', native: 'Soomaali', english: 'Somali', dir: 'ltr', ui: 'so', safety: 'so',
     recog: 'so-SO', voices: ['so', 'en'],
     say: ['somali', 'soomaali', 'somalia', 'ሶማሊኛ', 'صومالي'],
   },

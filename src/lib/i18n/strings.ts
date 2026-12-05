@@ -7,12 +7,14 @@
  * are grouped at the end of each language block under "web build".
  */
 
-export type Lang = 'en' | 'am';
+import { UI_EXTRA } from './ui-extra';
+
+/** Languages the safety space can show. en and am are complete; om, ti, ar and so cover the main path (see ui-extra.ts). */
+export type Lang = 'en' | 'am' | 'om' | 'ti' | 'ar' | 'so';
 export type Answer = 'yes' | 'no' | 'ns';
-export type Box = 'A' | 'B' | 'C';
-export type Bi = { en: string; am: string };
+/** Text in every safety language. en and am are required; others fall back (ti → am, the rest → en). */
+export type Bi = { en: string; am: string; om?: string; ti?: string; ar?: string; so?: string };
 export type Answers = Record<string, Answer>;
-export type Question = Bi & { k: string; when?: (a: Answers) => boolean };
 export type Advice = Bi & { go?: string };
 export type Category =
   | 'money' | 'marriage' | 'exposure' | 'family'
@@ -97,6 +99,12 @@ const en = {
   pinBad:'Use 4 to 8 digits, not all the same, not 1234, and different from your other PINs.',
   rsT:'Restore from a backup', rsCode:'Recovery code', rsGo:'Restore', rsBad:'That code did not open a backup.', rsOk:'{n} items restored. Now choose your PINs.',
   // web build
+  supT:'People who can help you', supSub:'They can listen, advise you and help with the next step. Call them or visit their website.', supHot:'Free GBV hotline', supPolice:'Police', supHelp:'GBV helpline', supCall:'Call', supWeb:'Website',
+  supNote:'Calls show in your call history and websites in your browser history. If someone checks your phone, delete them afterwards or use a private tab.',
+  sgTitle:'Sign language guide', sgNoVideo:'A sign language video for this step is being recorded. For now, follow the picture and the steps.', sgShow:'Show me',
+  sg_home:'Choose the card that is closest to your problem.', sg_q:'Read the question. Tap Yes, No, or Not sure.', sg_result:'Do the 3 steps. Then tap the blue button to send your report.',
+  sg_report:'Check your report. Tap Send.', sg_calm:'Your report is done. You did the right thing.', sg_det:'Paste his message in the box. Tap Check.',
+  sg_help:'Tap a button to call for help.', sg_tools:'Choose a tool to protect yourself.', sg_other:'Read the screen. Tap Back to go back. Tap Quick exit to hide this at any time.',
   sentOk:'Your report was received.', sending:'Sending…', wait:'One moment…',
   queued:'It could not be sent right now. It is saved, locked, and will be sent the next time you open this space with internet.',
   smsInstead:'Send the text by SMS now', contactNum:'Your number, for them to use', notInclTxtC:'your name, your location.',
@@ -106,6 +114,8 @@ const en = {
   bkTooBig:'Too big to back up online. Save a backup file instead.', bkFail:'Backup failed. Check your internet and try again.', bkDone:'Backup saved.',
   rsFile:'Backup file (optional: leave empty to use the online backup)',
   bkCode:'Type your recovery code (from your paper) to back up online.', bkBadCode:'That recovery code is not right.',
+  repReady:'Your report is ready', repAuto:'We filled this in from your answers. Check it, then press Send.', repProblem:'Problem', repTold:'What you told us', repHis:'Add his details (optional)', repTo:'Goes to', repNoOrg:'No organisation can receive reports right now.',
+  tPin:'Change my PIN', pinDone:'Your new PINs are saved.', rcShow:'Your recovery code (write it on paper):', defaultPinWarn:'You are using the starting PIN 1234. Change it so only you know it.',
   verifiedOn:'Verified on: {d}', call:'Call', sendFail:'Something went wrong. Please try again.',
 };
 
@@ -184,6 +194,12 @@ const am: Partial<Record<UIKey, string>> = {
   pinBad:'ከ4 እስከ 8 አሃዝ ተጠቀሚ፤ ሁሉም አንድ አይነት፣ 1234 ወይም ከሌሎቹ ፒኖችሽ ጋር አንድ መሆን የለበትም።',
   rsT:'ከመጠባበቂያ መልስ', rsCode:'የመመለሻ ኮድ', rsGo:'መልስ', rsBad:'ኮዱ መጠባበቂያ አልከፈተም።', rsOk:'{n} ነገሮች ተመልሰዋል። አሁን ፒኖችሽን ምረጪ።',
   // web build
+  supT:'ሊረዱሽ የሚችሉ', supSub:'ሊያዳምጡሽ፣ ሊመክሩሽና በቀጣዩ እርምጃ ሊረዱሽ ይችላሉ። ደውዪላቸው ወይም ድረ-ገጻቸውን ጎብኚ።', supHot:'ነጻ የጾታዊ ጥቃት የስልክ መስመር', supPolice:'ፖሊስ', supHelp:'የጾታዊ ጥቃት የእርዳታ መስመር', supCall:'ደውዪ', supWeb:'ድረ-ገጽ',
+  supNote:'ጥሪዎች በጥሪ ታሪክሽ፣ ድረ-ገጾች በአሳሽ ታሪክሽ ይታያሉ። ስልክሽን የሚፈትሽ ሰው ካለ በኋላ አጥፊያቸው ወይም የግል ታብ ተጠቀሚ።',
+  sgTitle:'የምልክት ቋንቋ መመሪያ', sgNoVideo:'ለዚህ ደረጃ የምልክት ቋንቋ ቪዲዮ እየተቀረጸ ነው። ለአሁን ስዕሉንና ደረጃዎቹን ተከተዪ።', sgShow:'አሳዪኝ',
+  sg_home:'ከችግርሽ ጋር የሚቀራረበውን ካርድ ምረጪ።', sg_q:'ጥያቄውን አንብቢ። አዎ፣ አይ ወይም እርግጠኛ አይደለሁም ንኪ።', sg_result:'3ቱን ደረጃዎች አድርጊ። ከዚያ ሪፖርትሽን ለመላክ ሰማያዊውን ቁልፍ ንኪ።',
+  sg_report:'ሪፖርትሽን አረጋግጪ። ላኪን ንኪ።', sg_calm:'ሪፖርትሽ ተጠናቋል። ትክክለኛውን ነገር አድርገሻል።', sg_det:'የእሱን መልእክት በሳጥኑ ውስጥ ለጥፊ። ፈትሺን ንኪ።',
+  sg_help:'ለእርዳታ ለመደወል ቁልፍ ንኪ።', sg_tools:'ራስሽን ለመጠበቅ መሣሪያ ምረጪ።', sg_other:'ገጹን አንብቢ። ለመመለስ ተመለሺን ንኪ። በማንኛውም ጊዜ ለመደበቅ በፍጥነት ውጪን ንኪ።',
   sentOk:'ሪፖርትሽ ደርሷል።', sending:'በመላክ ላይ…', wait:'ትንሽ ጠብቂ…',
   queued:'አሁን መላክ አልተቻለም። ተቆልፎ ተቀምጧል፤ በሚቀጥለው ጊዜ ኢንተርኔት ኖሮ ይህን ቦታ ስትከፍቺ ይላካል።',
   smsInstead:'ጽሑፉን አሁን በSMS ላኪ', contactNum:'እንዲጠቀሙበት የአንቺ ቁጥር', notInclTxtC:'ስምሽን፣ ያለሽበትን ቦታ።',
@@ -193,55 +209,13 @@ const am: Partial<Record<UIKey, string>> = {
   bkTooBig:'በኦንላይን ለማስቀመጥ በጣም ትልቅ ነው። በምትኩ የመጠባበቂያ ፋይል አስቀምጪ።', bkFail:'መጠባበቂያው አልተሳካም። ኢንተርኔትሽን አረጋግጠሽ እንደገና ሞክሪ።', bkDone:'መጠባበቂያው ተቀምጧል።',
   rsFile:'የመጠባበቂያ ፋይል (ካልመረጥሽ የኦንላይን መጠባበቂያው ይከፈታል)',
   bkCode:'በኦንላይን ለማስቀመጥ የመመለሻ ኮድሽን (ከወረቀትሽ) ጻፊ።', bkBadCode:'የመመለሻ ኮዱ ትክክል አይደለም።',
+  repReady:'ሪፖርትሽ ዝግጁ ነው', repAuto:'ከመለስሽው ተሞልቷል። አረጋግጪና ላኪን ንኪ።', repProblem:'ችግሩ', repTold:'የነገርሽን', repHis:'የእሱን መረጃ ጨምሪ (ካስፈለገ)', repTo:'የሚላከው ወደ', repNoOrg:'አሁን ሪፖርት የሚቀበል ድርጅት የለም።',
+  tPin:'ፒኔን ቀይር', pinDone:'አዲሶቹ ፒኖችሽ ተቀምጠዋል።', rcShow:'የመመለሻ ኮድሽ (በወረቀት ጻፊው)፦', defaultPinWarn:'የመጀመሪያውን ፒን 1234 እየተጠቀምሽ ነው። አንቺ ብቻ እንድታውቂው ቀይሪው።',
   verifiedOn:'የተረጋገጠበት ቀን፦ {d}', call:'ደውዪ', sendFail:'የሆነ ችግር ተፈጥሯል። እባክሽ እንደገና ሞክሪ።',
 };
 
-export const UI: { en: typeof en; am: Partial<Record<UIKey, string>> } = { en, am };
+export const UI: { en: typeof en } & Record<Exclude<Lang, 'en'>, Partial<Record<UIKey, string>>> = { en, am, ...UI_EXTRA };
 
-/* Triage: one yes/no/not-sure question per screen (Addendum 18.3) */
-export const Q: Record<Box, Question[]> = {
- A: [
-  {k:'safety', en:'Are you afraid for your physical safety right now?', am:'አሁን ለአካላዊ ደህንነትሽ ትፈሪያለሽ?'},
-  {k:'money', en:'Does he want money from you?', am:'ከአንቺ ገንዘብ ይፈልጋል?'},
-  {k:'marry', en:'Does he want you to marry him or come back to him?', am:'እንድታገቢው ወይም ወደ እሱ እንድትመለሺ ይፈልጋል?'},
-  {k:'more', en:'Does he want more photos, or to meet you?', am:'ተጨማሪ ፎቶ ወይም ሊያገኝሽ ይፈልጋል?'},
-  {k:'deadline', en:'Did he give you a deadline?', am:'የጊዜ ገደብ ሰጥቶሻል?'},
-  {k:'proof', en:'Has he shown you proof, such as the photo itself?', am:'ማረጋገጫ አሳይቶሻል? ለምሳሌ ፎቶውን ራሱ?'},
-  {k:'paid', en:'Have you already paid or sent anything?', am:'አስቀድመሽ ከፍለሻል ወይም የሆነ ነገር ልከሻል?', when: (a) => a.money === 'yes' || a.more === 'yes'}
- ],
- B: [
-  {k:'safety', en:'Are you afraid for your physical safety right now?', am:'አሁን ለአካላዊ ደህንነትሽ ትፈሪያለሽ?'},
-  {k:'public', en:'Is it posted publicly, such as on social media or in a group?', am:'በይፋ ተለጥፏል? ለምሳሌ በማህበራዊ ሚዲያ ወይም በግሩፕ?'},
-  {k:'family', en:'Was it sent to your family or people you know?', am:'ለቤተሰብሽ ወይም ለምታውቂያቸው ሰዎች ተልኳል?'},
-  {k:'visible', en:'Is it still visible online right now?', am:'አሁንም በኦንላይን ይታያል?'},
-  {k:'minor', en:'Was the photo taken or shared when you were under 18?', am:'ፎቶው የተነሳው ወይም የተጋራው ከ18 ዓመት በታች ሳለሽ ነው?'},
-  {k:'talk', en:'Do you feel you need to talk to someone today?', am:'ዛሬ ከአንድ ሰው ጋር ማውራት እንደሚያስፈልግሽ ይሰማሻል?'}
- ],
- C: [
-  {k:'safety', en:'Are you afraid for your physical safety right now?', am:'አሁን ለአካላዊ ደህንነትሽ ትፈሪያለሽ?'},
-  {k:'sent', en:'Did you ever take or send a photo like this to anyone?', am:'እንደዚህ ያለ ፎቶ ተነስተሽ ወይም ለማንም ልከሽ ታውቂያለሽ?'},
-  {k:'access', en:'Did he ever have access to your phone or accounts?', am:'ስልክሽን ወይም አካውንቶችሽን ተጠቅሞ ያውቃል?'},
-  {k:'proof', en:'Has he shown any proof, such as a sample or a detail only you would know?', am:'ማረጋገጫ አሳይቶሻል? ለምሳሌ ናሙና ወይም አንቺ ብቻ የምታውቂው ዝርዝር?'},
-  {k:'rush', en:'Is he pushing you to pay or act quickly?', am:'ቶሎ እንድትከፍዪ ወይም እንድታደርጊ እየገፋፋሽ ነው?'},
-  {k:'link', en:'Did he send you a link or file to open?', am:'የሚከፈት ሊንክ ወይም ፋይል ልኮልሻል?'}
- ]
-};
-export const LABEL: Record<string, Bi> = {
- safety:{en:'Afraid for your safety',am:'ለደህንነትሽ ፍርሃት'}, money:{en:'He wants money',am:'ገንዘብ ይፈልጋል'}, marry:{en:'He wants marriage or for you to return',am:'ጋብቻ ወይም መመለስ ይፈልጋል'},
- more:{en:'He wants more photos or to meet',am:'ተጨማሪ ፎቶ ወይም መገናኘት ይፈልጋል'}, deadline:{en:'He gave a deadline',am:'የጊዜ ገደብ ሰጥቷል'}, proof:{en:'He has shown proof',am:'ማረጋገጫ አሳይቷል'},
- paid:{en:'You already paid or sent something',am:'አስቀድመሽ ከፍለሻል ወይም ልከሻል'}, public:{en:'Posted publicly',am:'በይፋ ተለጥፏል'}, family:{en:'Sent to family or people you know',am:'ለቤተሰብ ወይም ለምታውቂያቸው ተልኳል'},
- visible:{en:'Still visible online',am:'አሁንም ይታያል'}, minor:{en:'Under 18 when taken or shared',am:'ከ18 ዓመት በታች ሳለሽ'}, talk:{en:'You need to talk to someone today',am:'ዛሬ ማውራት ያስፈልግሻል'},
- sent:{en:'You took or sent a photo like this',am:'እንደዚህ ያለ ፎቶ ልከሽ ታውቂያለሽ'}, access:{en:'He had access to your phone or accounts',am:'ስልክሽን ወይም አካውንትሽን ተጠቅሟል'},
- rush:{en:'He is pushing you to act fast',am:'ቶሎ እንድታደርጊ ይገፋፋል'}, link:{en:'He sent a link or file',am:'ሊንክ ወይም ፋይል ልኳል'}
-};
-export const READ = {
- A_real:{en:'This looks like real blackmail.',am:'ይህ እውነተኛ ማስፈራሪያ ይመስላል።'},
- A_maybe:{en:'This may be a bluff, but treat it carefully.',am:'ይህ ማስመሰል ሊሆን ይችላል፣ ግን በጥንቃቄ ያዢው።'},
- B:{en:'Someone sharing your photo is the one doing wrong. You are not the one who should feel ashamed.',am:'ፎቶሽን የሚያጋራው ሰው ነው ጥፋተኛው። ማፈር ያለብሽ አንቺ አይደለሽም።'},
- C_bluff:{en:'This is likely a bluff, but stay careful.',am:'ይህ ምናልባት ማስመሰል ነው፣ ግን ተጠንቀቂ።'},
- C_real:{en:'This may be real. Treat it carefully.',am:'ይህ እውነት ሊሆን ይችላል። በጥንቃቄ ያዢው።'},
- C_ns:{en:'It is not clear yet. Treat it carefully.',am:'እስካሁን ግልጽ አይደለም። በጥንቃቄ ያዢው።'}
-};
 /* Reviewed rules table (Addendum 18.5): advice text + the one-tap tool it opens */
 export const ADV: Record<string, Advice> = {
  nopay:{en:'Don\'t pay. Payment usually brings more demands.',am:'አትክፈዪ። መክፈል ብዙ ጊዜ ተጨማሪ ጥያቄ ያመጣል።'},

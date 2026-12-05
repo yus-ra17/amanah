@@ -15,7 +15,7 @@ import { Detector } from './screens/Detector';
 import { Help, Rights } from './screens/Help';
 import { Proof } from './screens/Proof';
 import { Calm, Report } from './screens/Report';
-import { ChooseDelete, ChooseDuress, ChoosePin, Restore } from './screens/Setup';
+import { Restore } from './screens/Setup';
 import {
   CodeWord, Family, LockDown, Minor, PreBlock, Reply, Stalking, TakeDown, Tell, Timeline, Tools,
 } from './screens/Tools';
@@ -29,7 +29,7 @@ const SCREENS: Record<Screen, ComponentType> = {
   det: Detector, help: Help, rights: Rights, tools: Tools,
   tell: Tell, fam: Family, code: CodeWord, pre: PreBlock, take: TakeDown, lock: LockDown,
   minor: Minor, stalk: Stalking, reply: Reply, time: Timeline, proof: Proof,
-  su2: ChoosePin, su3: ChooseDuress, su4: ChooseDelete, rs: Restore,
+  rs: Restore,
 };
 
 type Props = {

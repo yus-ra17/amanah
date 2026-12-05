@@ -115,3 +115,12 @@ Amharic, Afaan Oromoo, Tigrinya and Sidama use [Addis AI](https://docs.addisassi
 - English, Arabic and Somali keep the phone's own voice and recognizer. If `ADDIS_API_KEY` is missing or Addis is down, every language falls back to the phone.
 
 Set `ADDIS_API_KEY` in `.env.local` and in Vercel. The key never reaches the browser. Recordings are not stored or logged by this app, but they are sent to Addis AI to be transcribed: a PIN said aloud leaves the phone, a typed PIN never does.
+
+## Opening the safety space (current flow)
+
+1. In the shop, open any item and press **Add to cart**. A small calculator asks *"Type your total price here."*
+2. The real cart total confirms the order. The PIN opens the safety space. Any other number is just a wrong total.
+3. On a new phone the PIN is **1234**. The first time it is used, the encrypted vault is created and a reminder to change it appears on the home screen (**My tools → Change my PIN**, which also sets a duress PIN and a delete PIN). The recovery code for backups is shown under **Saved proof**.
+4. The home screen has 8 problem cards. Each asks 3–5 quick questions, shows what to do now, and prepares the report automatically: problem type, what she answered, and the recipient. She reviews it and presses **Send**.
+
+Run the new migration `supabase/migrations/20261205120000_report_categories.sql` (adds `category` and `details` to `reports`).

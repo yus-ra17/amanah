@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { CASES } from '@/lib/cases';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { clientIp, rateKey, sameOrigin } from '@/lib/security';
 
@@ -16,13 +17,14 @@ const Report = z.object({
   user: clean(64),
   plat: clean(32),
   name: clean(120),
-  want: z.enum(['money', 'marry', 'photos', 'other', '']).default(''),
+  category: z.enum(CASES.map((c) => c.id) as [string, ...string[]]),
+  details: z.array(z.string().trim().max(120)).max(12).default([]),
   contact: z.enum(['none', 'sms', 'call']).default('none'),
   contactNumber: clean(32).refine((v) => /^[\d+\s-]*$/.test(v), 'bad number'),
-  lang: z.enum(['en', 'am']).default('en'),
+  lang: z.enum(['en', 'am', 'om', 'ti', 'ar', 'so']).default('en'),
 });
 
-const DEMANDS: Record<string, string> = { money: 'Money', marry: 'Marriage or to come back', photos: 'More photos', other: 'Something else' };
+const CATEGORY_NAME = Object.fromEntries(CASES.map((c) => [c.id, c.short.en]));
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
@@ -33,7 +35,7 @@ export async function POST(req: Request) {
   const parsed = Report.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'invalid' }, { status: 400 });
   const r = parsed.data;
-  if (!r.num && !r.user && !r.name) return NextResponse.json({ error: 'empty' }, { status: 400 });
+
 
   const deviceHash = rateKey('device', r.deviceId);
   const ipHash = rateKey('ip', clientIp(req.headers));
@@ -65,7 +67,8 @@ export async function POST(req: Request) {
       offender_username: r.user || null,
       offender_platform: r.plat || null,
       offender_name: r.name || null,
-      demand: r.want || null,
+      category: r.category,
+      details: r.details,
       contact_method: r.contact,
       contact_number: wantsContact ? r.contactNumber || null : null,
       lang: r.lang,
@@ -88,7 +91,7 @@ async function notifyTelegram(chatId: string, reportId: string, r: z.infer<typeo
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? '';
   const lines = [
     'New report received.',
-    r.want ? `Demand: ${DEMANDS[r.want]}` : null,
+    `Problem: ${CATEGORY_NAME[r.category]}`,
     r.contact !== 'none' ? `She asked to be contacted by ${r.contact === 'sms' ? 'SMS' : 'phone call'}.` : 'She asked not to be contacted.',
     site ? `Open the inbox: ${site}/partner?report=${reportId}` : null,
   ].filter(Boolean);

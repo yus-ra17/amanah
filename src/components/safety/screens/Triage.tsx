@@ -70,10 +70,10 @@ function resetPointer(e: PointerEvent<HTMLElement>) {
   ['--rx', '--ry'].forEach((p) => e.currentTarget.style.setProperty(p, '0deg'));
 }
 
-/** One-time notice, the 1234 reminder, and any waiting delete. */
+/** One-time notice and any waiting delete. */
 function Notices() {
-  const { t, go, flow, set } = useSafety();
-  const [cfg, setCfg] = useState<{ delAt?: number; defaultPin?: boolean } | null>(null);
+  const { t, flow, set } = useSafety();
+  const [cfg, setCfg] = useState<{ delAt?: number } | null>(null);
   useEffect(() => {
     loadConfig().then((c) => setCfg(c ?? null));
   }, []);
@@ -85,12 +85,6 @@ function Notices() {
   return (
     <>
       {flow.notice && <Card tone="ok">{t(flow.notice)}</Card>}
-      {cfg?.defaultPin && (
-        <Card tone="warn">
-          <p>{t('defaultPinWarn')}</p>
-          <button type="button" className="btn sec" onClick={() => go('su2', { pins: {}, restore: null })}>🔑 {t('tPin')}</button>
-        </Card>
-      )}
       {cfg?.delAt && <Card tone="warn">{t('delWait').replace('{d}', new Date(cfg.delAt).toLocaleString())}</Card>}
     </>
   );
