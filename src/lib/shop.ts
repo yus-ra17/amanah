@@ -128,23 +128,22 @@ export const SHOP_ITEMS: ShopItem[] = [
   {
     price: 4800,
     cat: 'dress',
-    bg: '#fbe9ef',
-    svg: '<svg viewBox="0 0 100 124" aria-hidden="true"><path d="M38 6h24l7 16-9 8 16 76H24l16-76-9-8z" fill="#fff" stroke="#e7cfd8"/><path d="M26 98h48" stroke="#c2185b" stroke-width="6"/><path d="M28 90h44" stroke="#c2185b" stroke-width="2" stroke-dasharray="4 3"/><path d="M45 8l5 14 5-14" fill="none" stroke="#c2185b" stroke-width="2.5"/></svg>',
+    bg: '#efe6df',
+    svg: '<svg viewBox="0 0 100 130" aria-hidden="true"><path d="M41 6l2 26M59 6l-2 26" stroke="#7a1f3d" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M36 30q14 9 28 0l-3 26q-11 5-22 0z" fill="#7a1f3d"/><path d="M39 55q11 5 22 0l23 68q-34 8-68 0z" fill="#8f2150"/><path d="M39 54q11 5 22 0v6q-11 5-22 0z" fill="#d4ad63"/><path d="M50 64v58M44 63L33 122M56 63l11 59" stroke="#fff" stroke-opacity=".16" stroke-width="1.5" fill="none"/></svg>',
   },
   {
     price: 850,
     cat: 'beauty',
-    bg: '#fde7e2',
-    svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="30" width="16" height="28" rx="3" fill="#1d1b1e"/><rect x="12" y="16" width="12" height="16" rx="2" fill="#d4af37"/><path d="M13 16l5-10 5 10z" fill="#c2185b"/><rect x="36" y="14" width="9" height="44" rx="4" fill="#3b2a24"/><rect x="36" y="8" width="9" height="10" rx="4" fill="#d4af37"/><circle cx="54" cy="44" r="8" fill="#f4c7b8"/></svg>',
+    bg: '#ebe3dc',
+    svg: '<svg viewBox="0 0 100 130" aria-hidden="true"><rect x="26" y="66" width="22" height="50" rx="4" fill="#2a2429"/><rect x="26" y="52" width="22" height="16" rx="2" fill="#d4ad63"/><path d="M28 52V36q9-14 18 0v16z" fill="#8f2150"/><path d="M28 40q9-6 18 0" stroke="#fff" stroke-opacity=".25" fill="none"/><rect x="62" y="38" width="11" height="78" rx="5.500" fill="#3a2f33"/><rect x="62" y="38" width="11" height="16" rx="5.500" fill="#d4ad63"/><path d="M62 94h11" stroke="#d4ad63" stroke-width="2"/></svg>',
   },
   {
     price: 900,
     cat: 'scarf',
-    bg: '#fff6d6',
-    svg: '<svg viewBox="0 0 80 64" aria-hidden="true"><path d="M6 14c20-10 48-10 68 0v34c-20 10-48 10-68 0z" fill="#fffaf0" stroke="#e4d6a8" stroke-width="2"/><path d="M6 44c20 10 48 10 68 0" stroke="#c9a227" stroke-width="5" fill="none"/><path d="M8 38c20 9 44 9 64 0" stroke="#c9a227" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/></svg>',
+    bg: '#f0eae0',
+    svg: '<svg viewBox="0 0 100 130" aria-hidden="true"><path d="M14 22q36-16 72 0l-6 94q-30 12-60 0z" fill="#f8f3ea" stroke="#d9cdb8" stroke-width="1.500"/><path d="M16 100q34 12 68 0" fill="none" stroke="#c4a05a" stroke-width="5"/><path d="M17 108q33 11 66 0" fill="none" stroke="#c4a05a" stroke-width="1.500"/><path d="M15 32q35-14 70 0" fill="none" stroke="#d9cdb8" stroke-width="1.500"/><path d="M30 50l6 8-6 8-6-8zM50 56l6 8-6 8-6-8zM70 50l6 8-6 8-6-8z" fill="#c4a05a" fill-opacity=".45"/></svg>',
   },
 ];
-
 export const SHOP_PRICES = SHOP_ITEMS.map((i) => i.price);
 
 export const formatBirr = (n: number) => n.toLocaleString('en-US');

@@ -74,13 +74,14 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
         <main className="shopmain">
           <section className="hero">
             <div className="herotxt">
+              <span className="eyebrow">Amanah</span>
               <h1>{s('heroTitle')}</h1>
               <p>{s('heroSub')}</p>
               <a className="herocta" href="#products">{s('shopNow')}</a>
             </div>
             <div className="heroart" aria-hidden="true">
               {SHOP_ITEMS.map((it, i) => (
-                <div key={i} className="heropic" style={{ background: it.bg }} dangerouslySetInnerHTML={{ __html: it.svg }} />
+                <div key={i} className="heropic" style={{ background: it.bg, ['--i' as string]: i }} dangerouslySetInnerHTML={{ __html: it.svg }} />
               ))}
             </div>
           </section>
@@ -100,9 +101,9 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
             <div className="pgrid">
               {SHOP_ITEMS.map((it, i) =>
                 category === 'all' || category === it.cat ? (
-                  <button type="button" key={i} className="pcard" onClick={() => setCurrent(i)}>
+                  <button type="button" key={i} className="pcard" style={{ ['--i' as string]: i }} onClick={() => setCurrent(i)}>
                     <span className="pimg" style={{ background: it.bg }} dangerouslySetInnerHTML={{ __html: it.svg }} />
-                    <span className="pnum" aria-hidden="true">{i + 1}</span>
+                    <span className="pnum" aria-hidden="true">0{i + 1}</span>
                     <span className="pnm">{text.items[i]}</span>
                     <span className="ppr">{formatBirr(it.price)} {s('birr')}</span>
                     <span className="padd">{s('add')}</span>
@@ -121,6 +122,7 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
         <Cart lang={lang} cart={cart} onBack={() => setView('home')} onRemove={onRemove} />
       )}
 
+      {current !== null && <div className="scrim" onClick={() => setCurrent(null)} aria-hidden="true" />}
       {current !== null && (
         <ProductSheet
           key={current}
@@ -155,6 +157,14 @@ function NavBar({ lang, onLang, cartCount, onHome, onCart, voiceState, onVoice }
   const info = langInfo(lang);
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 8);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -170,7 +180,7 @@ function NavBar({ lang, onLang, cartCount, onHome, onCart, voiceState, onVoice }
   }, [open]);
 
   return (
-    <header className="nav">
+    <header className={"nav ${scrolled ? 'scrolled' : ''}"}>
       <button type="button" className="navlogo" aria-label="Amanah" onClick={onHome}>
         <Logo size={36} wordSize="1.45rem" />
       </button>
@@ -206,7 +216,7 @@ function NavBar({ lang, onLang, cartCount, onHome, onCart, voiceState, onVoice }
 
         <button type="button" className="cartb" aria-label={s('cart')} onClick={onCart}>
           <BagIcon />
-          {cartCount > 0 && <b>{cartCount}</b>}
+          {cartCount > 0 && <b key={cartCount} className="bump">{cartCount}</b>}
         </button>
       </div>
     </header>
