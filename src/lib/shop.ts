@@ -15,6 +15,8 @@ export type ShopText = {
   noMic: string; listening: string; ph: string; back: string; remove: string; language: string;
   heroTitle: string; heroSub: string; shopNow: string; featured: string; voiceHelp: string;
   all: string; cDress: string; cBeauty: string; cScarf: string;
+  /** Spoken when a language is chosen. */
+  welcome: string;
   items: string[];
 };
 
@@ -33,6 +35,7 @@ export const SHOP: Record<UiLang, ShopText> = {
     listening: 'Listening…', ph: 'Type here', back: 'Back', remove: 'Remove', language: 'Language',
     heroTitle: 'Dresses, beauty and scarves, made with care', heroSub: 'Pick something you love. Pay when the shop opens.',
     shopNow: 'Shop now', featured: 'Featured', voiceHelp: 'Voice help', all: 'All', cDress: 'Dresses', cBeauty: 'Beauty', cScarf: 'Scarves',
+    welcome: 'Welcome to Amanah. Tap the voice help button at the top if you would like me to read the shop to you.',
     items: ['Habesha kemis', 'Lipstick and kohl set', 'Netela scarf'],
   },
   am: {
@@ -49,6 +52,7 @@ export const SHOP: Record<UiLang, ShopText> = {
     listening: 'እያዳመጥኩ ነው…', ph: 'እዚህ ጻፊ', back: 'ተመለሺ', remove: 'አስወግጂ', language: 'ቋንቋ',
     heroTitle: 'በፍቅር የተሰሩ ቀሚሶች፣ የውበት ምርቶችና ነጠላዎች', heroSub: 'የወደድሽውን ምረጪ። ሱቁ ሲከፈት ትከፍያለሽ።',
     shopNow: 'አሁን ግዢ', featured: 'ተመራጮች', voiceHelp: 'የድምፅ እርዳታ', all: 'ሁሉም', cDress: 'ቀሚሶች', cBeauty: 'ውበት', cScarf: 'ነጠላዎች',
+    welcome: 'እንኳን ወደ አማናህ በደህና መጡ። ሱቁን እንዳነብልዎ ከፈለጉ፣ ከላይ ያለውን የድምፅ እርዳታ ቁልፍ ይንኩ።',
     items: ['የሀበሻ ቀሚስ', 'የከንፈር ቀለምና ኩል', 'ነጠላ'],
   },
   om: {
@@ -65,6 +69,7 @@ export const SHOP: Record<UiLang, ShopText> = {
     listening: 'Dhaggeeffachaa jira…', ph: 'Asitti barreessi', back: 'Deebi’i', remove: 'Haqi', language: 'Afaan',
     heroTitle: 'Uffata, miidhagina fi shaashii, of eeggannoodhaan hojjetame', heroSub: 'Waan jaallattu filadhu. Suuqni yeroo banamu kaffali.',
     shopNow: 'Amma bitadhu', featured: 'Filatamoo', voiceHelp: 'Gargaarsa sagalee', all: 'Hunda', cDress: 'Uffata', cBeauty: 'Miidhagina', cScarf: 'Shaashii',
+    welcome: 'Baga nagaan gara Amanaah dhuftan. Suuqicha isiniif dubbisuu yoo barbaaddan, qabduu gargaarsa sagalee gubbaa tuqaa.',
     items: ['Habesha kemis', 'Lipstick fi kuulii', 'Shaashii Netela'],
   },
   ti: {
@@ -81,6 +86,7 @@ export const SHOP: Record<UiLang, ShopText> = {
     listening: 'ይሰምዕ ኣለኹ…', ph: 'ኣብዚ ጽሓፊ', back: 'ተመለሲ', remove: 'ሰርዚ', language: 'ቋንቋ',
     heroTitle: 'ብጥንቃቐ ዝተሰርሑ ቀሚስ፣ ጌጽን ነጠላን', heroSub: 'ዝፈተኺዮ ምረጺ። እቲ ድኳን ምስ ተኸፍተ ትኸፍሊ።',
     shopNow: 'ሕጂ ግዝኢ', featured: 'ዝተመርጹ', voiceHelp: 'ሓገዝ ድምጺ', all: 'ኩሉ', cDress: 'ቀሚስ', cBeauty: 'ጌጽ', cScarf: 'ነጠላ',
+    welcome: 'ናብ ኣማናህ ብደሓን መጻእኩም። ነቲ ድኳን ከንብበልኩም እንተደሊዩኩም፣ ኣብ ላዕሊ ዘሎ ናይ ድምጺ ሓገዝ መጥወቒ ጠውቑ።',
     items: ['ሓበሻ ቀሚስ', 'ሊፕስቲክን ኩሕልን', 'ነጠላ'],
   },
   ar: {
@@ -97,6 +103,7 @@ export const SHOP: Record<UiLang, ShopText> = {
     listening: 'أستمع…', ph: 'اكتبي هنا', back: 'رجوع', remove: 'حذف', language: 'اللغة',
     heroTitle: 'فساتين وجمال وأوشحة، صُنعت بعناية', heroSub: 'اختاري ما تحبينه. الدفع عند افتتاح المتجر.',
     shopNow: 'تسوقي الآن', featured: 'مميز', voiceHelp: 'مساعدة صوتية', all: 'الكل', cDress: 'فساتين', cBeauty: 'جمال', cScarf: 'أوشحة',
+    welcome: 'مرحبًا بكم في أمانة. اضغطوا على زر المساعدة الصوتية في الأعلى إذا أردتم أن أقرأ لكم المتجر.',
     items: ['فستان حبشي', 'طقم أحمر شفاه وكحل', 'شال نتيلا'],
   },
   so: {
@@ -113,6 +120,7 @@ export const SHOP: Record<UiLang, ShopText> = {
     listening: 'Waan dhegaysanayaa…', ph: 'Halkan qor', back: 'Dib', remove: 'Ka saar', language: 'Luqad',
     heroTitle: 'Dhar, quruxda iyo shaashyo, si taxadar leh loo sameeyay', heroSub: 'Dooro waxaad jeceshahay. Bixi marka dukaanku furmo.',
     shopNow: 'Hadda iibso', featured: 'La doortay', voiceHelp: 'Caawimo cod', all: 'Dhammaan', cDress: 'Dhar', cBeauty: 'Quruxda', cScarf: 'Shaashyo',
+    welcome: 'Ku soo dhawaada Amanah. Riix badhanka caawinta codka ee sare haddii aad rabto inaan dukaanka kuu akhriyo.',
     items: ['Dharka Habesha', 'Lipstick iyo kuul', 'Shaashka Netela'],
   },
 };

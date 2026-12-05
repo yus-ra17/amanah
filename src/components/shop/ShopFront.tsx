@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Logo from '@/components/brand/Logo';
 import { LANGS, langInfo, type ShopLang } from '@/lib/i18n/languages';
 import { formatBirr, shopText, SHOP_ITEMS, type ShopKey } from '@/lib/shop';
-import { buzz } from '@/lib/speech';
+import { buzz, speakLines } from '@/lib/speech';
 import VoiceAssistant from './VoiceAssistant';
 import { useVoiceLang } from './useVoiceLang';
 
@@ -72,7 +72,11 @@ export default function ShopFront({ lang, onLang, cart, onAdd, onRemove, onSecre
     <div className="front shopsite" dir={info.dir} lang={lang}>
       <NavBar
         lang={lang}
-        onLang={onLang}
+        onLang={(l) => {
+          onLang(l);
+          // Speak a welcome in the chosen language (this click lets the browser play audio).
+          speakLines([{ text: shopText(l).welcome, lang: l }]);
+        }}
         cartCount={cart.length}
         onHome={() => setView('home')}
         onCart={() => setView('cart')}

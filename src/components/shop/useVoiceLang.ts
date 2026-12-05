@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LANGS, matchSpokenLang, type ShopLang } from '@/lib/i18n/languages';
@@ -8,6 +8,8 @@ export type VoiceState = 'idle' | 'speaking' | 'listening';
 
 const INTRO =
   'Welcome to Amanah. Say the name of your language, or say its number. The languages are:';
+
+const INTRO_AM = 'ቋንቋዎን በስሙ ወይም በቁጥሩ ይንገሩኝ። አንድ እንግሊዝኛ፣ ሁለት አማርኛ፣ ሶስት ኦሮምኛ፣ አራት ትግርኛ፣ አምስት አረብኛ፣ ስድስት ሲዳምኛ፣ ሰባት ሶማሊኛ።';
 
 /**
  * Voice help for people who cannot see the screen: reads the languages aloud,
@@ -82,6 +84,7 @@ export function useVoiceLang(onPick: (lang: ShopLang) => void) {
     speakLines(
       [
         { text: INTRO, lang: 'en' },
+        { text: INTRO_AM, lang: 'am' },
         ...LANGS.map((l, i) => ({ text: `${i + 1}, ${l.english}.`, lang: 'en' as ShopLang })),
       ],
       () => listen(0),
