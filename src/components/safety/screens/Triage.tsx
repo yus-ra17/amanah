@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { useEffect, useState, type PointerEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { ADVICE, adviceFor, caseById, CASES, type CaseId } from '@/lib/cases';
 import type { Answer } from '@/lib/i18n/strings';
 import { loadConfig } from '@/lib/vault';
@@ -26,25 +26,23 @@ export function Home() {
         <p className="mut">{t('homeSub')}</p>
       </header>
       {!decoy && <Notices />}
-      <div className="cases">
+      <ol className="caselist">
         {CASES.map((c, i) => (
-          <div key={c.id} className="casewrap" style={{ ['--i' as string]: i, ['--hue' as string]: c.hue }}>
-          <button
-            type="button"
-            className="casecard"
-            style={{ ['--i' as string]: i, ['--hue' as string]: c.hue }}
-            onClick={() => startCase(c.id)}
-            onPointerMove={followPointer}
-            onPointerLeave={resetPointer}
-          >
-            <span className="casenum" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-            <span className="caseicon" aria-hidden="true">{c.icon}</span>
-            <span className="casetxt">{tx(c.title)}</span>
-            <span className="casego" aria-hidden="true">→</span>
-          </button>
-          </div>
+          <li key={c.id}>
+            <button type="button" className="caserow" onClick={() => startCase(c.id)}>
+              <span className="caserow-top" aria-hidden="true">
+                <CaseIcon id={c.id} />
+                <span className="caserow-n">{i + 1}</span>
+              </span>
+              <span className="caserow-t">{tx(c.title)}</span>
+              <svg className="caserow-go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 6l6 6-6 6" />
+              </svg>
+            </button>
+          </li>
         ))}
-      </div>
+      </ol>
       <div className="nav3">
         <button type="button" onClick={() => go('det')}>🔍 {t('navCheck')}</button>
         <button type="button" onClick={() => go('help')}>☎ {t('navHelp')}</button>
@@ -54,20 +52,33 @@ export function Home() {
   );
 }
 
-/** Soft glow and a gentle tilt that follow the pointer (mouse or pen; touch just taps). */
-function followPointer(e: PointerEvent<HTMLElement>) {
-  if (e.pointerType === 'touch') return;
-  const el = e.currentTarget;
-  const r = el.getBoundingClientRect();
-  const x = (e.clientX - r.left) / r.width;
-  const y = (e.clientY - r.top) / r.height;
-  el.style.setProperty('--mx', `${x * 100}%`);
-  el.style.setProperty('--my', `${y * 100}%`);
-  el.style.setProperty('--rx', `${(0.5 - y) * 6}deg`);
-  el.style.setProperty('--ry', `${(x - 0.5) * 8}deg`);
-}
-function resetPointer(e: PointerEvent<HTMLElement>) {
-  ['--rx', '--ry'].forEach((p) => e.currentTarget.style.setProperty(p, '0deg'));
+/** Simple line icons, one colour, so each situation is recognisable at a glance. */
+const CASE_ICON_PATHS: Record<CaseId, string[]> = {
+  // padlock, opened
+  hacked: ['M7 11V7a5 5 0 0 1 9.6-1.9', 'M5 11h14v10H5z', 'M12 15v2'],
+  // warning triangle
+  threat: ['M12 3l10 18H2z', 'M12 10v5', 'M12 18h.01'],
+  // speech bubble with a cross
+  silence: ['M4 5h16v11H9l-5 4z', 'M10 8.5l4 4', 'M14 8.5l-4 4'],
+  // phone held by someone else: phone + small person
+  partner: ['M8 3h8v18H8z', 'M11 18h2', 'M19 9a2 2 0 1 0 0-.01', 'M16.5 15a2.5 2.5 0 0 1 5 0'],
+  // picture frame with a spark (fake / AI image)
+  deepfake: ['M3 5h18v14H3z', 'M3 16l5-5 4 4 3-3 6 6', 'M16 8.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z'],
+  // location pin
+  tracking: ['M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z', 'M12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'],
+  // house
+  doxx: ['M3 11l9-7 9 7', 'M5 10v10h14V10', 'M10 20v-5h4v5'],
+  // stacked messages
+  messages: ['M3 4h13v9H7l-4 3z', 'M8 16v1h9l4 3V8h-2'],
+};
+
+function CaseIcon({ id }: { id: CaseId }) {
+  return (
+    <svg className="caserow-ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {CASE_ICON_PATHS[id].map((d) => <path key={d} d={d} />)}
+    </svg>
+  );
 }
 
 /** One-time notice and any waiting delete. */

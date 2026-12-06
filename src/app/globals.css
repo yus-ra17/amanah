@@ -892,3 +892,37 @@ textarea.inp.story { min-height: 130px; font-size: 1rem; line-height: 1.5; }
   .consultbar a span { display: none; }
   .consultbar .consultT { flex-basis: 100%; }
 }
+
+/* ---- the 8 situations: plain cards with one-colour line icons, readable type ---- */
+.caselist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.caselist li { display: flex; }
+.caserow { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; min-height: 150px;
+  padding: 16px 16px 40px; background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  text-align: start; font-weight: 700; font-size: 1.05rem; line-height: 1.4; color: var(--ink);
+  transition: border-color .12s, background .12s; }
+.caserow:hover { border-color: #c4cad6; background: #fafbfc; }
+.caserow:active { background: var(--soft); }
+.caserow:focus-visible { outline: 2px solid var(--pri); outline-offset: 2px; }
+.caserow-top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.caserow-ic { flex: none; color: #4a5263; }
+.caserow-n { color: var(--mut); font-size: .9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.caserow-t { flex: 1; }
+.caserow-go { position: absolute; bottom: 14px; inset-inline-end: 14px; color: var(--mut); }
+[dir='rtl'] .caserow-go { transform: scaleX(-1); }
+@media (max-width: 380px) { .caselist { grid-template-columns: 1fr; } .caserow { min-height: 0; } }
+@media (min-width: 900px) { .caselist { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
+/* ---- green accent on the situation cards (icon tile, hover, arrow) ---- */
+.caserow { --g: #1b7a4a; --gbg: #eaf5ee; }
+.caserow-ic { box-sizing: content-box; padding: 8px; border-radius: 10px; color: var(--g); background: var(--gbg); }
+.caserow-n { color: var(--g); opacity: .75; }
+.caserow:hover { border-color: color-mix(in srgb, var(--g) 45%, var(--line)); background: #fff; }
+.caserow:hover .caserow-go, .caserow:focus-visible .caserow-go { color: var(--g); }
+.caserow:active { background: var(--gbg); }
+.caserow:focus-visible { outline-color: var(--g); }
+
+/* ---- bolder green accent ---- */
+.caserow { --g: #157347; --gbg: #d9efe2; border-top: 3px solid var(--g); }
+.caserow-ic { color: #fff; background: var(--g); }
+.caserow-n { opacity: 1; font-weight: 800; }
+.caserow-go { color: var(--g); }
+.caserow:hover { border-color: var(--g); box-shadow: 0 4px 14px rgba(21, 115, 71, .12); }

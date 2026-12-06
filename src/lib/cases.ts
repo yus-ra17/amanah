@@ -1,4 +1,4 @@
-/**
+﻿/**
  * The 8 problems she can choose from, each with a few quick questions,
  * a one-line reading, and the advice to show. Pure data + pure functions.
  *
@@ -151,8 +151,8 @@ export const CASES: Case[] = [
     },
     short: { en: 'Hacked or fake account', am: 'የተጠለፈ ወይም የሀሰት አካውንት', om: 'Akkaawuntii hacked ykn sobaa', ti: 'ዝተሰርቀ ወይ ሓሶት ሕሳብ', ar: 'حساب مخترق أو مزيف', so: 'Akoon la jabsaday ama been ah' },
     questions: [
-      SAFETY,
       { k: 'locked', en: 'Are you locked out of your account?', am: 'ከአካውንትሽ መግባት አልቻልሽም?', om: 'Akkaawuntii keetti seenuu dadhabdee?', ti: 'ናብ ሕሳብኪ ክትኣትዊ ኣይከኣልኪን ዶ?', ar: 'هل أنتِ غير قادرة على الدخول إلى حسابكِ؟', so: 'Miyaad ka xirantay akoonkaaga?', label: { en: 'Locked out of her account', am: 'ከአካውንቷ ተዘግታለች' } },
+      SAFETY,
       { k: 'fake', en: 'Is there a fake account using your name or photos?', am: 'በስምሽ ወይም በፎቶሽ የሀሰት አካውንት አለ?', om: 'Akkaawuntiin sobaa maqaa ykn suuraa keetiin jiraa?', ti: 'ብስምኪ ወይ ብስእልኺ ናይ ሓሶት ሕሳብ ኣሎ ዶ?', ar: 'هل يوجد حساب مزيف يستخدم اسمكِ أو صوركِ؟', so: 'Ma jiraa akoon been ah oo isticmaalaya magacaaga ama sawiradaada?', label: { en: 'Fake account using her name or photos', am: 'በስሟ ወይም በፎቶዋ የሀሰት አካውንት' } },
       { k: 'contacts', en: 'Is it sending messages to people you know?', am: 'ለምታውቂያቸው ሰዎች መልእክት እየላከ ነው?', om: 'Namoota ati beektuuf ergaa ergaa jiraa?', ti: 'ናብ እትፈልጥዮም ሰባት መልእኽቲ ይሰድድ ኣሎ ዶ?', ar: 'هل يرسل رسائل إلى أشخاص تعرفينهم؟', so: 'Ma u diraa fariimo dadka aad taqaanno?', label: { en: 'Messaging people she knows', am: 'ለምታውቃቸው መልእክት ይልካል' } },
     ],
@@ -178,8 +178,8 @@ export const CASES: Case[] = [
     },
     short: { en: 'Threat to post photo or information', am: 'ፎቶ ወይም መረጃ ለመለጠፍ ዛቻ', om: 'Doorsisa suuraa ykn odeeffannoo maxxansuu', ti: 'ስእሊ ወይ ሓበሬታ ንምልጣፍ ምፍርራሕ', ar: 'تهديد بنشر صورة أو معلومات', so: 'Hanjabaad lagu daabacayo sawir ama macluumaad' },
     questions: [
-      SAFETY,
       { k: 'money', en: 'Does he want money from you?', am: 'ከአንቺ ገንዘብ ይፈልጋል?', om: 'Maallaqa sirraa barbaadaa?', ti: 'ካባኺ ገንዘብ ይደሊ ዶ?', ar: 'هل يريد منكِ مالًا؟', so: 'Ma lacag ayuu kaa rabaa?', label: { en: 'He wants money', am: 'ገንዘብ ይፈልጋል' } },
+      SAFETY,
       { k: 'more', en: 'Does he want more photos, or to meet you?', am: 'ተጨማሪ ፎቶ ወይም ሊያገኝሽ ይፈልጋል?', om: 'Suuraa dabalataa ykn si arguu barbaadaa?', ti: 'ተወሳኺ ስእሊ ወይ ክራኸበኪ ይደሊ ዶ?', ar: 'هل يريد صورًا أخرى أو أن يقابلكِ؟', so: 'Ma wuxuu rabaa sawiro kale ama inuu kula kulmo?', label: { en: 'He wants more photos or to meet', am: 'ተጨማሪ ፎቶ ወይም መገናኘት ይፈልጋል' } },
       { k: 'family', en: 'Did he threaten to send it to your family?', am: 'ለቤተሰብሽ እንደሚልክ አስፈራርቷል?', om: 'Maatii keetti akka ergu si doorsisee?', ti: 'ናብ ስድራኺ ከም ዝሰድዶ ኣፈራሪሁኪ ዶ?', ar: 'هل هدّد بإرسالها إلى عائلتكِ؟', so: 'Ma kuugu hanjabay inuu u diri doono qoyskaaga?', label: { en: 'Threatened to send it to her family', am: 'ለቤተሰቧ እንደሚልክ አስፈራርቷል' } },
       { k: 'proof', en: 'Has he shown you proof, such as the photo itself?', am: 'ማረጋገጫ አሳይቶሻል? ለምሳሌ ፎቶውን ራሱ?', om: 'Ragaa siif agarsiisee, fakkeenyaaf suuraa sana?', ti: 'መርትዖ ኣርእዩኪ ዶ፣ ንኣብነት ነቲ ስእሊ ባዕሉ?', ar: 'هل أراكِ دليلًا، مثل الصورة نفسها؟', so: 'Ma ku tusay caddayn, sida sawirka laftiisa?', label: { en: 'He has shown proof', am: 'ማረጋገጫ አሳይቷል' } },
@@ -205,8 +205,8 @@ export const CASES: Case[] = [
     },
     short: { en: 'Online attacks to silence her', am: 'ዝም ለማሰኘት የኦንላይን ጥቃት', om: 'Lola interneetii callisuuf', ti: 'ንምጽቃጥ ናይ መስመር መጥቃዕቲ', ar: 'هجمات إلكترونية لإسكاتها', so: 'Weerar online ah oo lagu aamusiinayo' },
     questions: [
-      SAFETY,
       { k: 'many', en: 'Are many accounts doing it at the same time?', am: 'ብዙ አካውንቶች በአንድ ጊዜ እያደረጉት ነው?', om: 'Akkaawuntiiwwan baay’een yeroo tokkotti godhaa jiru?', ti: 'ብዙሓት ሕሳባት ብሓንሳብ ይገብርዎ ኣለዉ ዶ?', ar: 'هل تفعل ذلك حسابات كثيرة في الوقت نفسه؟', so: 'Ma akoono badan ayaa hal mar samaynaya?', label: { en: 'Many accounts at once', am: 'ብዙ አካውንቶች በአንድ ጊዜ' } },
+      SAFETY,
       { k: 'violent', en: 'Do the comments include threats of violence?', am: 'አስተያየቶቹ የጥቃት ዛቻ ይዘዋል?', om: 'Yaadonni doorsisa jeequmsaa of keessaa qabuu?', ti: 'ርእይቶታት ምፍርራሕ ዓመጽ ሒዞም ዶ?', ar: 'هل تتضمن التعليقات تهديدات بالعنف؟', so: 'Faallooyinku ma ku jiraan hanjabaad rabshad?', label: { en: 'Threats of violence', am: 'የጥቃት ዛቻ' } },
       { k: 'sexual', en: 'Are they sexual, or about your body?', am: 'ጾታዊ ወይም ስለ ሰውነትሽ ናቸው?', om: 'Kan saalqunnamtii ykn waa’ee qaama keetii?', ti: 'ጾታዊ ወይ ብዛዕባ ኣካላትኪ ድዮም?', ar: 'هل هي جنسية أو عن جسدكِ؟', so: 'Ma galmo ayay ku saabsan yihiin ama jidhkaaga?', label: { en: 'Sexual or about her body', am: 'ጾታዊ ወይም ስለ ሰውነቷ' } },
     ],
@@ -231,8 +231,8 @@ export const CASES: Case[] = [
     },
     short: { en: 'Partner controls her phone or accounts', am: 'የቅርብ ሰው ስልኳን ወይም አካውንቷን ይቆጣጠራል', om: 'Namni dhiyoo bilbila ykn akkaawuntii ishee to’ata', ti: 'ቀረባ ሰብ ተሌፎና ወይ ሕሳባታ ይቆጻጸር', ar: 'شريك يتحكم بهاتفها أو حساباتها', so: 'Lammaane maamula taleefankeeda ama akoonadeeda' },
     questions: [
-      SAFETY,
       { k: 'passwords', en: 'Does he know your passwords or phone code?', am: 'የይለፍ ቃሎችሽን ወይም የስልክ ኮድሽን ያውቃል?', om: 'Jecha icciitii ykn koodii bilbila kee ni beekaa?', ti: 'ፓስዎርድኪ ወይ ኮድ ተሌፎንኪ ይፈልጥ ዶ?', ar: 'هل يعرف كلمات مروركِ أو رمز هاتفكِ؟', so: 'Ma yaqaan furayaashaada sirta ah ama koodhka taleefankaaga?', label: { en: 'He knows her passwords', am: 'የይለፍ ቃሎቿን ያውቃል' } },
+      SAFETY,
       { k: 'checks', en: 'Does he check your phone or messages?', am: 'ስልክሽን ወይም መልእክቶችሽን ይፈትሻል?', om: 'Bilbila ykn ergaa kee ni sakatta’aa?', ti: 'ተሌፎንኪ ወይ መልእኽትኺ ይፍትሽ ዶ?', ar: 'هل يفتّش هاتفكِ أو رسائلكِ؟', so: 'Ma hubiyaa taleefankaaga ama fariimahaaga?', label: { en: 'He checks her phone', am: 'ስልኳን ይፈትሻል' } },
       { k: 'live', en: 'Do you live with him?', am: 'አብረሽው ትኖሪያለሽ?', om: 'Isa waliin jiraattaa?', ti: 'ምስኡ ትነብሪ ዶ?', ar: 'هل تعيشين معه؟', so: 'Ma la nooshahay?', label: { en: 'Lives with him', am: 'አብራው ትኖራለች' } },
     ],
@@ -257,8 +257,8 @@ export const CASES: Case[] = [
     },
     short: { en: 'Fake or AI images', am: 'የሀሰት ወይም የAI ምስሎች', om: 'Suuraa sobaa ykn AI', ti: 'ሓሶት ወይ AI ስእልታት', ar: 'صور مزيفة أو بالذكاء الاصطناعي', so: 'Sawiro been ah ama AI' },
     questions: [
-      SAFETY,
       { k: 'posted', en: 'Has it been posted or shared?', am: 'ተለጥፏል ወይም ተጋርቷል?', om: 'Maxxanfameera ykn qoodameeraa?', ti: 'ተለጢፉ ወይ ተኻፊሉ ዶ?', ar: 'هل نُشر أو تمت مشاركته؟', so: 'Ma la daabacay ama la wadaagay?', label: { en: 'Posted or shared', am: 'ተለጥፏል ወይም ተጋርቷል' } },
+      SAFETY,
       { k: 'sexual', en: 'Is it sexual?', am: 'ጾታዊ ነው?', om: 'Kan saalqunnamtii?', ti: 'ጾታዊ ድዩ?', ar: 'هل هو جنسي؟', so: 'Ma galmo ayuu yahay?', label: { en: 'Sexual image', am: 'ጾታዊ ምስል' } },
       { k: 'demand', en: 'Is he asking for something to remove it?', am: 'ለማስወገድ የሆነ ነገር እየጠየቀ ነው?', om: 'Balleessuuf waan tokko gaafachaa jiraa?', ti: 'ንምእላዩ ገለ ነገር ይሓትት ኣሎ ዶ?', ar: 'هل يطلب شيئًا مقابل حذفه؟', so: 'Ma wax buu ku weydiinayaa si uu u tirtiro?', label: { en: 'Demands something to remove it', am: 'ለማስወገድ ነገር ይጠይቃል' } },
     ],
@@ -284,8 +284,8 @@ export const CASES: Case[] = [
     },
     short: { en: 'Secret location tracking', am: 'በሚስጥር ቦታ መከታተል', om: 'Bakka iccitiin hordofuu', ti: 'ብሕቡእ ቦታ ምክትታል', ar: 'تتبّع سري للموقع', so: 'Raadraac qarsoodi ah oo goobta' },
     questions: [
-      SAFETY,
       { k: 'knows', en: 'Does he know where you were without being told?', am: 'ሳትነግሪው የት እንደነበርሽ ያውቃል?', om: 'Utuu hin himin bakka ati turte ni beekaa?', ti: 'ከይነገርክዮ ኣበይ ከም ዝነበርኪ ይፈልጥ ዶ?', ar: 'هل يعرف أين كنتِ دون أن تخبريه؟', so: 'Ma yaqaan meeshii aad joogtay adigoo aan u sheegin?', label: { en: 'Knows where she was', am: 'የት እንደነበረች ያውቃል' } },
+      SAFETY,
       { k: 'device', en: 'Has he had your phone, or given you a phone or gift?', am: 'ስልክሽን ይዞ ያውቃል፣ ወይም ስልክ ወይም ስጦታ ሰጥቶሻል?', om: 'Bilbila kee qabateeraa, ykn bilbila ykn kennaa siif kenneeraa?', ti: 'ተሌፎንኪ ሒዙ ይፈልጥ ዶ፣ ወይ ተሌፎን ወይ ህያብ ሂቡኪ?', ar: 'هل أخذ هاتفكِ، أو أعطاكِ هاتفًا أو هدية؟', so: 'Ma qaatay taleefankaaga, ama ma ku siiyay taleefan ama hadiyad?', label: { en: 'Had her phone or gave a device', am: 'ስልኳን ይዟል ወይም መሣሪያ ሰጥቷል' } },
       { k: 'sharing', en: 'Is location sharing on in your phone or apps?', am: 'በስልክሽ ወይም በመተግበሪያዎች የቦታ ማጋራት በርቷል?', om: 'Bilbila ykn appii kee keessatti bakka qooduun banaa dha?', ti: 'ኣብ ተሌፎንኪ ወይ ኣፕታት ምክፋል ቦታ ተወሊዑ ዶ?', ar: 'هل مشاركة الموقع مفعّلة في هاتفكِ أو تطبيقاتكِ؟', so: 'Wadaagista goobta ma ka shidan tahay taleefankaaga ama barnaamijyada?', label: { en: 'Location sharing is on', am: 'የቦታ ማጋራት በርቷል' } },
     ],
@@ -310,8 +310,8 @@ export const CASES: Case[] = [
     },
     short: { en: 'Phone number or address published', am: 'ስልክ ቁጥር ወይም አድራሻ ተለጥፏል', om: 'Lakkoofsa bilbilaa ykn teessoo maxxanfame', ti: 'ቁጽሪ ተሌፎን ወይ ኣድራሻ ተለጢፉ', ar: 'نشر رقم الهاتف أو العنوان', so: 'Lambar ama cinwaan la daabacay' },
     questions: [
-      SAFETY,
       { k: 'address', en: 'Was your home address shared?', am: 'የቤት አድራሻሽ ተጋርቷል?', om: 'Teessoon mana keetii qoodameeraa?', ti: 'ኣድራሻ ገዛኺ ተኻፊሉ ዶ?', ar: 'هل تمت مشاركة عنوان منزلكِ؟', so: 'Ma la wadaagay cinwaanka gurigaaga?', label: { en: 'Home address shared', am: 'የቤት አድራሻዋ ተጋርቷል' } },
+      SAFETY,
       { k: 'strangers', en: 'Are strangers calling, messaging or coming to you?', am: 'የማታውቂያቸው ሰዎች እየደወሉ፣ እየላኩ ወይም እየመጡ ነው?', om: 'Namoonni ati hin beekne si bilbilaa, ergaa siif ergaa ykn sitti dhufaa jiru?', ti: 'ዘይትፈልጥዮም ሰባት ይድውሉ፣ መልእኽቲ ይሰዱ ወይ ናባኺ ይመጹ ኣለዉ ዶ?', ar: 'هل يتصل بكِ غرباء أو يراسلونكِ أو يأتون إليكِ؟', so: 'Ma dad aanad aqoon ayaa ku soo wacaya, fariin kuu soo diraya ama kuu imanaya?', label: { en: 'Strangers contacting her', am: 'የማታውቃቸው ሰዎች ያገኟታል' } },
       { k: 'visible', en: 'Is it still online right now?', am: 'አሁንም በኦንላይን ይታያል?', om: 'Ammas interneetii irra jiraa?', ti: 'ሕጂ’ውን ኣብ መስመር ኣሎ ዶ?', ar: 'هل ما زال منشورًا على الإنترنت الآن؟', so: 'Weli ma online ayuu ku jiraa hadda?', label: { en: 'Still online', am: 'አሁንም ይታያል' } },
     ],
@@ -336,8 +336,8 @@ export const CASES: Case[] = [
     },
     short: { en: 'Repeated abusive messages', am: 'ተደጋጋሚ አንገላቺ መልእክቶች', om: 'Ergaa miidhaa irra deddeebii', ti: 'ተደጋጋሚ ዘሳቕዩ መልእኽቲ', ar: 'رسائل مسيئة متكررة', so: 'Fariimo xun oo soo noqnoqda' },
     questions: [
-      SAFETY,
       { k: 'same', en: 'Is it the same person every time?', am: 'ሁልጊዜ ያው ሰው ነው?', om: 'Yeroo hunda nama tokkuma?', ti: 'ኩሉ ግዜ እቲ ሓደ ሰብ ድዩ?', ar: 'هل هو الشخص نفسه في كل مرة؟', so: 'Mar walba ma isla qofkii baa?', label: { en: 'Same person each time', am: 'ሁልጊዜ ያው ሰው' } },
+      SAFETY,
       { k: 'known', en: 'Do you know who it is?', am: 'ማን እንደሆነ ታውቂያለሽ?', om: 'Eenyu akka ta’e ni beektaa?', ti: 'መን ምዃኑ ትፈልጢ ዶ?', ar: 'هل تعرفين من هو؟', so: 'Ma taqaannaa cidda uu yahay?', label: { en: 'She knows who it is', am: 'ማን እንደሆነ ታውቃለች' } },
       { k: 'sexual', en: 'Are the messages sexual?', am: 'መልእክቶቹ ጾታዊ ናቸው?', om: 'Ergaawwan sun kan saalqunnamtii?', ti: 'እቶም መልእኽቲ ጾታዊ ድዮም?', ar: 'هل الرسائل جنسية؟', so: 'Fariimuhu ma galmo ayay ku saabsan yihiin?', label: { en: 'Sexual messages', am: 'ጾታዊ መልእክቶች' } },
     ],
